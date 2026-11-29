@@ -38,7 +38,7 @@ Warnings (not pop-ups) show in the Summary: the red over-budget banner, days "(o
 
 ## Screenshots
 <!-- TODO: add 1–2 screenshots (Mac: Cmd+Shift+4) saved in docs/images/ -->
-<!-- ![Main window](images/prototype-main.png) -->
+![Main window](images/prototype-main.png)
 
 ## What I found clicking through
 <!-- Draft from decisions D18 and D19. Reword these in your own words. -->
