@@ -15,7 +15,7 @@ _Avoid_: destination, location, waypoint.
 **Leg**: The drive from the previous stop to this stop: distance (miles), drive time (minutes), and a status. The first stop has no leg.
 _Avoid_: segment, connection, route, travel estimate (use "leg" in code).
 
-**Leg status**: CURRENT (numbers are up to date and counted), OUTDATED (the stops around it changed, so the numbers are shown but not counted), or MISSING (no numbers entered yet).
+**Leg status**: CURRENT (numbers are up to date and counted), OUTDATED (the stops around it changed, so the numbers are shown but not counted), or MISSING (no numbers entered yet). On screen these show as ✓ OK, ⚠ Re-check, and Not entered, and a leg is called "Drive here" (D18).
 
 **First stop**: Whatever stop is at the top of the list right now. It has no leg that counts (D13).
 _Avoid_: start, origin.

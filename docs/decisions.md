@@ -87,3 +87,12 @@ Newest at the bottom. Template:
 **Decided:** When entering a leg, hours must be ≥ 0 and minutes must be from 0 to 59 (e.g. 1h 90m is rejected; type 2h 30m).
 **Why:** Catches typos and keeps hours + minutes meaning one clear thing.
 **Other options:** Allow any minutes ≥ 0 and convert them.
+
+## D18: Friendlier screen words for legs and statuses (from the prototype)
+**Decided:** On screen, a leg is called **"Drive here"** (column "Drive here (from previous stop)", button "Edit Drive"). Statuses show as **✓ OK** (CURRENT), **⚠ Re-check** (OUTDATED), **Not entered** (MISSING), with a one-line help note under the table. The Java code keeps `Leg` and the `CURRENT`/`OUTDATED`/`MISSING` constants; only the UI text changes.
+**Why:** Clicking through the prototype, "leg" and "outdated" were confusing. "Re-check" tells the user what to do.
+**Other options:** Rename the class to `Drive` everywhere; keep the old words and add a help line.
+
+## D19: Red over-budget banner with an "Update budget" button
+**Decided:** When planned cost > budget, the summary shows a red banner "⚠ You are over budget by $X. Want to update your budget?" with an **Update budget** button that puts the cursor in the budget box. The rule itself (D4) doesn't change.
+**Why:** The plain "OVER BUDGET" text was easy to miss; the button gives the user a quick next step.

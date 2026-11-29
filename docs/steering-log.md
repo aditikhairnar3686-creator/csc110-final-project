@@ -31,3 +31,10 @@ You'll use these in your write-up and slides. Template:
 - **How I steered / corrected Claude:** Claude decided D16 (new stops are placed by day) without asking me, and flagged it for my confirmation. I approved it. I then asked Claude to check the design against the official requirements and keep it beginner-friendly so I can explain every method. That check found 4 problems in Claude's draft: setters that didn't validate, editing from a filtered list, a wrong setLeg signature in the diagram, and Move Up/Down at the ends of the list. Claude fixed them. I approved the new D17 rule (leg minutes 0–59).
 - **What I learned:** Trip is the manager that owns the stops and enforces the rules. addStop returns a String so the program can report success or explain why a stop was rejected. Totals are calculated fresh, not stored, so they always stay correct.
 - **Next:** /ui-prototype (due Mon Nov 30 with the plan and class design).
+
+## 2026-11-28 — UI prototype
+- **Goal:** Build a clickable HTML prototype of Mile Marker and write docs/04-ui-prototype.md.
+- **What I asked for:** Ran /ui-prototype and clicked through the prototype. In a new chat I said "let's work on next thing", and Claude finished the write-up (screens, navigation, error messages).
+- **How I steered / corrected Claude:** Clicking through, I found "leg" and "OUTDATED" confusing. I had the screen say "Drive here" / "Edit Drive" and "⚠ Re-check", while the code keeps `Leg` and `OUTDATED` (D18). The plain "OVER BUDGET" text was easy to miss, so I asked for a red banner with an "Update budget" button (D19).
+- **What I learned:** The words on screen can differ from the names in the code. The UI decides what to display, and the model keeps the rules. Finding confusing words in a cheap HTML draft is easier than changing Swing code later.
+- **Next:** /build-feature for the model classes (Stop, Leg, Trip) with tests, then the Swing main window.

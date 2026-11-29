@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<!-- Mile Marker: throwaway clickable prototype. NOT the real app (that is Java Swing). Data lives in memory only. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mile Marker – Prototype</title>
+<style>
+  body { font-family: -apple-system, "Segoe UI", sans-serif; font-size: 13px; background: #c9ced6; margin: 0; padding: 20px; }
+  .window { max-width: 980px; margin: auto; background: #eceef1; border: 1px solid #888; border-radius: 6px; box-shadow: 0 6px 24px rgba(0,0,0,.25); }
+  .titlebar { background: linear-gradient(#e3e5e8, #cfd2d6); padding: 6px 10px; border-bottom: 1px solid #999; border-radius: 6px 6px 0 0; font-weight: 600; }
+  .dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
+  .content { padding: 10px; }
+  fieldset { border: 1px solid #aaa; margin: 0 0 10px; padding: 8px; background: #f6f7f8; }
+  legend { font-weight: 600; }
+  input, select, button { font-size: 13px; }
+  input[type=text] { width: 70px; }
+  #searchBox { width: 160px; }
+  button { padding: 3px 10px; margin: 2px; }
+  table { width: 100%; border-collapse: collapse; background: white; margin-top: 6px; }
+  th, td { border: 1px solid #ccc; padding: 4px 6px; text-align: left; }
+  th { background: #dde1e6; }
+  tr.selected td { background: #3b78d8; color: white; }
+  td.outdated { background: #fff3b0; }
+  td.missing { background: #ffe0c2; }
+  tr.selected td.outdated, tr.selected td.missing { color: black; }
+  .red { color: #c00; font-weight: 600; }
+  .warn { background: #fff3b0; border: 1px solid #d4b800; padding: 4px 8px; display: inline-block; margin-top: 4px; }
+  .ok { color: #070; }
+  .overbanner { background: #c00; color: white; font-weight: 600; padding: 6px 10px; margin-bottom: 6px; border-radius: 3px; }
+  .days span { display: inline-block; margin-right: 12px; }
+  .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.3); }
+  .dialog { background: #eceef1; width: 340px; margin: 120px auto; border: 1px solid #777; border-radius: 6px; box-shadow: 0 6px 24px rgba(0,0,0,.35); }
+  .dialog .content div { margin: 6px 0; }
+  .dialog label { display: inline-block; width: 80px; }
+  .buttons { text-align: right; }
+  .note { text-align: center; color: #555; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="window">
+  <div class="titlebar"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span> Mile Marker – Road Trip Planner</div>
+  <div class="content">
+    <fieldset><legend>Trip settings</legend>
+      Budget $ <input type="text" id="budgetBox">
+      &nbsp; Daily drive limit <input type="text" id="limitHBox" style="width:40px"> h <input type="text" id="limitMBox" style="width:40px"> m
+      &nbsp; Number of days <input type="text" id="daysBox" style="width:40px">
+      <button onclick="applySettings()">Apply settings</button>
+    </fieldset>
+
+    <fieldset><legend>Stops</legend>
+      Search name: <input type="text" id="searchBox" oninput="refresh()">
+      &nbsp; Day: <select id="dayFilter" onchange="refresh()"></select>
+      &nbsp; Category: <select id="catFilter" onchange="refresh()"></select>
+      <table>
+        <thead><tr><th>#</th><th>Day</th><th>Name</th><th>Category</th><th>Cost</th><th>Drive here (from previous stop)</th></tr></thead>
+        <tbody id="stopRows"></tbody>
+      </table>
+      <div style="color:#555;margin-top:4px">✓ OK = counted in totals &nbsp;·&nbsp; ⚠ Re-check = the stop before this one changed, so this drive may be wrong; open Edit Drive and confirm it &nbsp;·&nbsp; Not entered = no drive typed in yet</div>
+      <div style="margin-top:6px">
+        <button onclick="openStopDialog(false)">Add</button>
+        <button onclick="openStopDialog(true)">Edit</button>
+        <button onclick="removeSelected()">Remove</button>
+        <button onclick="moveSelected(-1)">Move Up</button>
+        <button onclick="moveSelected(1)">Move Down</button>
+        <button onclick="openLegDialog()">Edit Drive</button>
+        <button onclick="showMessage('Saved to data/trip.txt (not really — prototype)')" style="float:right">Save</button>
+      </div>
+    </fieldset>
+
+    <fieldset><legend>Summary</legend>
+      <div id="summary"></div>
+    </fieldset>
+  </div>
+</div>
+
+<!-- StopDialog -->
+<div class="overlay" id="stopOverlay"><div class="dialog">
+  <div class="titlebar" id="stopTitle">Add Stop</div>
+  <div class="content">
+    <div><label>Name</label><input type="text" id="nameBox" style="width:200px"></div>
+    <div><label>Day</label><input type="text" id="dayBox"></div>
+    <div><label>Category</label><select id="catBox"></select></div>
+    <div><label>Cost $</label><input type="text" id="costBox"></div>
+    <div class="buttons"><button onclick="closeOverlay('stopOverlay')">Cancel</button><button onclick="saveStopDialog()">OK</button></div>
+  </div>
+</div></div>
+
+<!-- LegDialog -->
+<div class="overlay" id="legOverlay"><div class="dialog">
+  <div class="titlebar">Edit Drive</div>
+  <div class="content">
+    <div id="legFromTo"></div>
+    <div><label>Miles</label><input type="text" id="milesBox"></div>
+    <div><label>Drive time</label><input type="text" id="hoursBox" style="width:40px"> h <input type="text" id="minsBox" style="width:40px"> m</div>
+    <div class="buttons"><button onclick="closeOverlay('legOverlay')">Cancel</button><button onclick="saveLegDialog()">OK</button></div>
+  </div>
+</div></div>
+
+<!-- Message box (JOptionPane in Swing) -->
+<div class="overlay" id="msgOverlay"><div class="dialog">
+  <div class="titlebar">Mile Marker</div>
+  <div class="content"><div id="msgText"></div><div id="msgButtons" class="buttons"></div></div>
+</div></div>
+
+<p class="note">Prototype only: changes live in memory and disappear when you reload the page.</p>
+
+<script>
+// ---------- "Model" (mirrors Trip / Stop / Leg in the class design) ----------
+var CURRENT = "Current", OUTDATED = "Outdated", MISSING = "Missing";
+var CATEGORIES = ["Food", "Sightseeing", "Lodging", "Activity", "Other"];
+var trip = { budget: 800, dailyLimitMinutes: 480, numDays: 7, stops: [] };
+
+function makeStop(name, day, category, cost, miles, minutes, status) {
+  return { name: name, day: day, category: category, cost: cost, leg: { miles: miles, minutes: minutes, status: status } };
+}
+trip.stops = [
+  makeStop("San Diego", 1, "Lodging", 0, 0, 0, MISSING),
+  makeStop("Balboa Park", 1, "Sightseeing", 20, 8, 20, CURRENT),
+  makeStop("Los Angeles", 2, "Lodging", 180, 120, 130, CURRENT),
+  makeStop("Griffith Observatory", 2, "Sightseeing", 0, 10, 30, CURRENT),
+  makeStop("San Francisco", 4, "Lodging", 220, 380, 360, CURRENT),
+  makeStop("Fisherman's Wharf", 5, "Food", 45, 5, 20, CURRENT),
+  makeStop("Las Vegas", 7, "Lodging", 150, 570, 510, CURRENT)
+];
+
+function markOutdated(i) {
+  if (i >= 0 && i < trip.stops.length && trip.stops[i].leg.status === CURRENT) trip.stops[i].leg.status = OUTDATED;
+}
+function isNameTaken(name, skip) {
+  for (var i = 0; i < trip.stops.length; i++) {
+    if (i !== skip && trip.stops[i].name.toLowerCase() === name.toLowerCase()) return true;
+  }
+  return false;
+}
+function validateStop(name, day, category, cost, skip) {
+  if (name.trim() === "") return "Stop name can't be blank.";
+  if (name.indexOf("|") >= 0) return "Stop name can't contain the | character.";
+  if (isNameTaken(name.trim(), skip)) return 'A stop named "' + name.trim() + '" already exists.';
+  if (day < 1 || day > trip.numDays) return "Day must be from 1 to " + trip.numDays + ".";
+  if (CATEGORIES.indexOf(category) < 0) return "Pick a category from the list.";
+  if (cost < 0) return "Cost can't be negative.";
+  return "";
+}
+function addStop(name, day, category, cost) {
+  var err = validateStop(name, day, category, cost, -1);
+  if (err !== "") return err;
+  var pos = 0;
+  for (var i = 0; i < trip.stops.length; i++) { if (trip.stops[i].day <= day) pos = i + 1; }
+  trip.stops.splice(pos, 0, makeStop(name.trim(), day, category, cost, 0, 0, MISSING));
+  markOutdated(pos + 1);
+  return "";
+}
+function editStop(i, name, day, category, cost) {
+  var err = validateStop(name, day, category, cost, i);
+  if (err !== "") return err;
+  var prevDay = i > 0 ? trip.stops[i - 1].day : 1;
+  var nextDay = i < trip.stops.length - 1 ? trip.stops[i + 1].day : trip.numDays;
+  if (day < prevDay || day > nextDay) return "Day " + day + " would put this stop out of order. Days can't go backwards in the stop list (allowed here: day " + prevDay + " to " + nextDay + ").";
+  var old = trip.stops[i];
+  trip.stops[i] = { name: name.trim(), day: day, category: category, cost: cost, leg: old.leg };
+  return "";
+}
+function removeStop(i) { trip.stops.splice(i, 1); markOutdated(i); return ""; }
+function move(i, dir) {
+  var j = i + dir;
+  if (j < 0) return "This stop is already at the top.";
+  if (j >= trip.stops.length) return "This stop is already at the bottom.";
+  if (trip.stops[i].day !== trip.stops[j].day) return "You can only move a stop past another stop on the same day. Days can't go backwards in the stop list.";
+  var temp = trip.stops[i]; trip.stops[i] = trip.stops[j]; trip.stops[j] = temp;
+  var low = Math.min(i, j);
+  markOutdated(low); markOutdated(low + 1); markOutdated(low + 2);
+  return "";
+}
+function setLeg(i, miles, hours, minutes) {
+  if (i < 0 || i >= trip.stops.length) return "That stop doesn't exist.";
+  if (i === 0) return "The first stop has no previous stop, so there is no drive to it.";
+  if (miles < 0) return "Miles can't be negative.";
+  if (hours < 0) return "Hours can't be negative.";
+  if (minutes < 0 || minutes > 59) return "Minutes must be from 0 to 59.";
+  trip.stops[i].leg = { miles: miles, minutes: hours * 60 + minutes, status: CURRENT };
+  return "";
+}
+function setSettings(budget, limit, days) {
+  if (budget < 0) return "Budget can't be negative.";
+  if (limit <= 0) return "Daily drive limit must be more than 0 minutes.";
+  if (days < 1) return "Number of days must be at least 1.";
+  for (var i = 0; i < trip.stops.length; i++) {
+    if (trip.stops[i].day > days) return 'Stop "' + trip.stops[i].name + '" is on day ' + trip.stops[i].day + ". Move it to an earlier day first.";
+  }
+  trip.budget = budget; trip.dailyLimitMinutes = limit; trip.numDays = days;
+  return "";
+}
+function dayMinutes(day) {
+  var total = 0;
+  for (var i = 1; i < trip.stops.length; i++) {
+    var s = trip.stops[i];
+    if (s.day === day && s.leg.status === CURRENT) total += s.leg.minutes;
+  }
+  return total;
+}
+
+// ---------- "UI" (mirrors MainWindow / StopDialog / LegDialog) ----------
+var selected = -1;      // index in the FULL list (like Trip.getIndexOf)
+var editing = false;
+
+function fmtTime(m) { return Math.floor(m / 60) + "h " + (m % 60) + "m"; }
+function money(x) { return "$" + x.toFixed(2); }
+function readNumber(text, fieldName) {
+  var n = Number(text.trim());
+  if (text.trim() === "" || isNaN(n)) { showMessage("Please enter a number for " + fieldName + "."); return null; }
+  return n;
+}
+function readWhole(text, fieldName) {
+  var n = readNumber(text, fieldName);
+  if (n !== null && Math.floor(n) !== n) { showMessage(fieldName + " must be a whole number."); return null; }
+  return n;
+}
+
+function fillSettings() {
+  document.getElementById("budgetBox").value = trip.budget;
+  document.getElementById("limitHBox").value = Math.floor(trip.dailyLimitMinutes / 60);
+  document.getElementById("limitMBox").value = trip.dailyLimitMinutes % 60;
+  document.getElementById("daysBox").value = trip.numDays;
+  var dayF = document.getElementById("dayFilter"), keep = dayF.value;
+  var html = '<option value="0">All days</option>';
+  for (var d = 1; d <= trip.numDays; d++) html += '<option value="' + d + '">Day ' + d + '</option>';
+  dayF.innerHTML = html; dayF.value = keep || "0";
+  if (dayF.value === "") dayF.value = "0";
+}
+
+function legText(i) {
+  if (i === 0) return "—";
+  var leg = trip.stops[i].leg;
+  if (leg.status === MISSING) return "— Not entered";
+  if (leg.status === OUTDATED) return leg.miles + " mi, " + fmtTime(leg.minutes) + " ⚠ Re-check";
+  return leg.miles + " mi, " + fmtTime(leg.minutes) + " ✓ OK";
+}
+
+function refresh() {
+  var nameText = document.getElementById("searchBox").value.trim().toLowerCase();
+  var day = Number(document.getElementById("dayFilter").value);
+  var cat = document.getElementById("catFilter").value;
+  var rows = "";
+  for (var i = 0; i < trip.stops.length; i++) {
+    var s = trip.stops[i];
+    if (nameText !== "" && s.name.toLowerCase().indexOf(nameText) < 0) continue;
+    if (day !== 0 && s.day !== day) continue;
+    if (cat !== "" && s.category !== cat) continue;
+    var legClass = (i > 0 && s.leg.status === OUTDATED) ? "outdated" : (i > 0 && s.leg.status === MISSING) ? "missing" : "";
+    rows += '<tr onclick="selectRow(' + i + ')"' + (i === selected ? ' class="selected"' : '') + '><td>' + (i + 1) + '</td><td>' + s.day +
+      '</td><td>' + s.name + '</td><td>' + s.category + '</td><td>' + money(s.cost) + '</td><td class="' + legClass + '">' + legText(i) + '</td></tr>';
+  }
+  if (rows === "") rows = '<tr><td colspan="6"><i>No stops match.</i></td></tr>';
+  document.getElementById("stopRows").innerHTML = rows;
+  refreshSummary();
+}
+
+function refreshSummary() {
+  var miles = 0, mins = 0, cost = 0, outdated = 0, missing = 0;
+  for (var i = 0; i < trip.stops.length; i++) {
+    var s = trip.stops[i];
+    cost += s.cost;
+    if (i === 0) continue;
+    if (s.leg.status === CURRENT) { miles += s.leg.miles; mins += s.leg.minutes; }
+    if (s.leg.status === OUTDATED) outdated++;
+    if (s.leg.status === MISSING) missing++;
+  }
+  var remaining = trip.budget - cost;
+  var html = "Total distance: <b>" + miles + " mi</b> &nbsp;·&nbsp; Total drive time: <b>" + fmtTime(mins) + "</b><br>" +
+    "Planned cost: <b>" + money(cost) + "</b> of " + money(trip.budget) + " budget &nbsp;·&nbsp; Remaining: " +
+    (remaining < 0 ? '<span class="red">' + money(remaining) + '</span>' : "<b>" + money(remaining) + "</b>") +
+    (cost > trip.budget ? ' &nbsp;<span class="red">OVER BUDGET</span>' : ' &nbsp;<span class="ok">Within budget</span>') +
+    '<div class="days" style="margin-top:4px">Drive time per day (limit ' + fmtTime(trip.dailyLimitMinutes) + '): ';
+  for (var d = 1; d <= trip.numDays; d++) {
+    var m = dayMinutes(d);
+    html += m > trip.dailyLimitMinutes ? '<span class="red">Day ' + d + ': ' + fmtTime(m) + ' (over limit)</span>' : '<span>Day ' + d + ': ' + fmtTime(m) + '</span>';
+  }
+  html += "</div>";
+  if (outdated + missing > 0) html += '<div class="warn">⚠ Incomplete: ' + outdated + ' drive(s) need re-check, ' + missing + ' not entered. Totals only count OK drives.</div>';
+  if (cost > trip.budget) html = '<div class="overbanner">⚠ You are over budget by ' + money(cost - trip.budget) +
+    '. Want to update your budget? <button onclick="focusBudget()">Update budget</button></div>' + html;
+  document.getElementById("summary").innerHTML = html;
+}
+function focusBudget() {
+  var box = document.getElementById("budgetBox");
+  box.style.background = "#fff3b0"; box.focus(); box.select();
+}
+
+function selectRow(i) { selected = i; refresh(); }
+function needSelection() { if (selected < 0) { showMessage("Select a stop first."); return true; } return false; }
+function afterChange(err) { if (err !== "") showMessage(err); refresh(); }
+
+function applySettings() {
+  var budget = readNumber(document.getElementById("budgetBox").value, "Budget"); if (budget === null) return;
+  var h = readWhole(document.getElementById("limitHBox").value, "Limit hours"); if (h === null) return;
+  var m = readWhole(document.getElementById("limitMBox").value, "Limit minutes"); if (m === null) return;
+  var days = readWhole(document.getElementById("daysBox").value, "Number of days"); if (days === null) return;
+  if (h < 0 || m < 0 || m > 59) { showMessage("Limit hours can't be negative and minutes must be from 0 to 59."); fillSettings(); return; }
+  var err = setSettings(budget, h * 60 + m, days);
+  if (err !== "") showMessage(err);
+  document.getElementById("budgetBox").style.background = "";
+  fillSettings(); refresh();
+}
+
+function openStopDialog(isEdit) {
+  if (isEdit && needSelection()) return;
+  editing = isEdit;
+  var s = isEdit ? trip.stops[selected] : { name: "", day: 1, category: "Food", cost: 0 };
+  document.getElementById("stopTitle").textContent = isEdit ? "Edit Stop" : "Add Stop";
+  document.getElementById("nameBox").value = s.name;
+  document.getElementById("dayBox").value = s.day;
+  document.getElementById("catBox").value = s.category;
+  document.getElementById("costBox").value = s.cost;
+  document.getElementById("stopOverlay").style.display = "block";
+}
+function saveStopDialog() {
+  var day = readWhole(document.getElementById("dayBox").value, "Day"); if (day === null) return;
+  var cost = readNumber(document.getElementById("costBox").value, "Cost"); if (cost === null) return;
+  var name = document.getElementById("nameBox").value, cat = document.getElementById("catBox").value;
+  var err = editing ? editStop(selected, name, day, cat, cost) : addStop(name, day, cat, cost);
+  if (err !== "") { showMessage(err); return; }   // dialog stays open so the user can fix it
+  closeOverlay("stopOverlay"); refresh();
+}
+
+function removeSelected() {
+  if (needSelection()) return;
+  showMessage('Remove "' + trip.stops[selected].name + '"?', function () { removeStop(selected); selected = -1; refresh(); });
+}
+function moveSelected(dir) {
+  if (needSelection()) return;
+  var err = move(selected, dir);
+  if (err === "") selected += dir;
+  afterChange(err);
+}
+
+function openLegDialog() {
+  if (needSelection()) return;
+  if (selected === 0) { showMessage("The first stop has no previous stop, so there is no drive to it."); return; }
+  var leg = trip.stops[selected].leg;
+  document.getElementById("legFromTo").innerHTML = "From <b>" + trip.stops[selected - 1].name + "</b> → <b>" + trip.stops[selected].name + "</b>" +
+    (leg.status === OUTDATED ? '<br><span class="red">Re-check: the stop before this one changed. Fix these old numbers (or press OK if they are still right).</span>' : "");
+  document.getElementById("milesBox").value = leg.status === MISSING ? "" : leg.miles;
+  document.getElementById("hoursBox").value = leg.status === MISSING ? "" : Math.floor(leg.minutes / 60);
+  document.getElementById("minsBox").value = leg.status === MISSING ? "" : leg.minutes % 60;
+  document.getElementById("legOverlay").style.display = "block";
+}
+function saveLegDialog() {
+  var miles = readNumber(document.getElementById("milesBox").value, "Miles"); if (miles === null) return;
+  var h = readWhole(document.getElementById("hoursBox").value, "Hours"); if (h === null) return;
+  var m = readWhole(document.getElementById("minsBox").value, "Minutes"); if (m === null) return;
+  var err = setLeg(selected, miles, h, m);
+  if (err !== "") { showMessage(err); return; }
+  closeOverlay("legOverlay"); refresh();
+}
+
+function showMessage(text, onYes) {
+  document.getElementById("msgText").textContent = text;
+  var b = document.getElementById("msgButtons");
+  b.innerHTML = "";
+  if (onYes) {
+    var no = document.createElement("button"); no.textContent = "No"; no.onclick = function () { closeOverlay("msgOverlay"); };
+    var yes = document.createElement("button"); yes.textContent = "Yes"; yes.onclick = function () { closeOverlay("msgOverlay"); onYes(); };
+    b.appendChild(no); b.appendChild(yes);
+  } else {
+    var ok = document.createElement("button"); ok.textContent = "OK"; ok.onclick = function () { closeOverlay("msgOverlay"); };
+    b.appendChild(ok);
+  }
+  document.getElementById("msgOverlay").style.display = "block";
+}
+function closeOverlay(id) { document.getElementById(id).style.display = "none"; }
+
+// Fill dropdowns from CATEGORIES (like StopDialog uses Stop.CATEGORIES)
+var catOptions = "";
+for (var c = 0; c < CATEGORIES.length; c++) catOptions += "<option>" + CATEGORIES[c] + "</option>";
+document.getElementById("catBox").innerHTML = catOptions;
+document.getElementById("catFilter").innerHTML = '<option value="">All categories</option>' + catOptions;
+fillSettings();
+refresh();
+</script>
+</body>
+</html>
