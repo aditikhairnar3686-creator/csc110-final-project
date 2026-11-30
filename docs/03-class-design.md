@@ -169,7 +169,7 @@ No setters: to edit a stop, `Trip.editStop` replaces it with a new `Stop` that k
 |---|---|
 | `Main` | Entry point: makes a `TripFileStore`, loads the trip (or a new empty `Trip` plus a message), opens `MainWindow` |
 | `MainWindow` (extends `JFrame`) | Stop list with each leg's status, Add/Edit/Remove/Move Up/Move Down/Edit Leg/Save buttons, search box + day/category filters, trip settings, and the summary area (totals, remaining budget, over-budget, over-limit days, ⚠ Incomplete) |
-| `StopDialog` | Pop-up form for adding/editing a stop (category from a dropdown filled from `Stop.CATEGORIES`) |
+| `StopDialog` | Pop-up form for adding/editing a stop (category from a dropdown filled from `Stop.CATEGORIES`). A plain class (no inheritance) that shows its form with `JOptionPane.showConfirmDialog`; `readNumbers()` turns the day/cost text into numbers |
 | `LegDialog` | Pop-up form for miles + hours + minutes |
 
 Totals are **never stored** in fields; `Trip` adds them up fresh every time the screen refreshes. That is how "changing a stop updates the rest of the plan" stays true automatically.

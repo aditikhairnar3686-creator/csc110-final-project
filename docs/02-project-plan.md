@@ -40,7 +40,7 @@ Rules and their reasons are in `docs/decisions.md` (D1–D9). Words are defined 
 ## Features by priority
 ### Must (needed for requirements)
 - [x] F1 Trip settings: budget, daily drive limit, number of days
-- [ ] F2 Add / edit / remove stops, with validation
+- [x] F2 Add / edit / remove stops, with validation
 - [ ] F3 Reorder stops (Move Up / Move Down)
 - [ ] F4 Legs: enter distance + time; CURRENT / OUTDATED / MISSING status
 - [ ] F5 Search by name; filter by day or category
@@ -75,10 +75,10 @@ Rules and their reasons are in `docs/decisions.md` (D1–D9). Words are defined 
 |---|---|---|---|
 | 1 | Set budget to −50 | Error: budget can't be negative; old value kept | ☑ |
 | 2 | Set daily limit to 6h 0m | Summary shows limit 6h 0m | ☑ |
-| 3 | Add stop "Santa Barbara", Day 2, Sightseeing, $25 | Stop appears in list; planned cost +$25; its leg shows MISSING | ☐ |
-| 4 | Add a stop with blank name, or cost −10, or day 9 | Clear error message; nothing added | ☐ |
-| 5 | Add a second stop named "las vegas" | Error: name already used | ☐ |
-| 6 | Edit a stop's cost from $25 to $40 | Planned cost updates; its leg status unchanged | ☐ |
+| 3 | Add stop "Santa Barbara", Day 2, Sightseeing, $25 | Stop appears in list; planned cost +$25; its leg shows MISSING | ☑ |
+| 4 | Add a stop with blank name, or cost −10, or day 9 | Clear error message; nothing added | ☑ |
+| 5 | Add a second stop named "las vegas" | Error: name already used | ☑ |
+| 6 | Edit a stop's cost from $25 to $40 | Planned cost updates; its leg status unchanged | ☑ |
 | 7 | Remove a middle stop | Stop gone; the next stop's leg becomes OUTDATED | ☐ |
 | 8 | Move a stop up past the stop before it (same day) | Order changes; affected legs become OUTDATED | ☐ |
 | 9 | Move a Day 3 stop above a Day 2 stop | Error: days can't go backwards; order unchanged | ☐ |

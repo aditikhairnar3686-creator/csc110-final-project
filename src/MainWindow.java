@@ -6,7 +6,10 @@ import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
 import javax.swing.JTextField;
+import javax.swing.table.DefaultTableModel;
 import java.awt.GridLayout;
 
 // The main screen. It shows the trip and lets the user change it,
@@ -22,12 +25,17 @@ public class MainWindow extends JFrame {
     private JLabel budgetValue = new JLabel();
     private JLabel limitValue = new JLabel();
     private JLabel daysValue = new JLabel();
+    // BEYOND CSC110: a JTable shows rows and columns; the DefaultTableModel holds the rows it shows.
+    private String[] columnNames = {"#", "Day", "Name", "Category", "Cost", "Drive here (from previous stop)"};
+    private DefaultTableModel stopRows = new DefaultTableModel(columnNames, 0);
+    private JTable stopTable = new JTable(stopRows);
 
     public MainWindow(Trip trip) {
         super("Mile Marker");
         this.trip = trip;
         add(buildSettingsPanel(), BorderLayout.NORTH);
-        add(buildSummaryTable(), BorderLayout.CENTER);
+        add(buildStopsPanel(), BorderLayout.CENTER);
+        add(buildSummaryTable(), BorderLayout.EAST);
         refresh();
         setSize(900, 500);
         setLocationRelativeTo(null);
@@ -52,6 +60,78 @@ public class MainWindow extends JFrame {
         applyButton.addActionListener(e -> applySettings());
         panel.add(applyButton);
         return panel;
+    }
+
+    // The list of stops, with Add / Edit / Remove buttons under it.
+    private JPanel buildStopsPanel() {
+        JPanel panel = new JPanel(new BorderLayout());
+        panel.setBorder(BorderFactory.createTitledBorder("Stops"));
+        stopTable.setDefaultEditor(Object.class, null); // rows can't be typed into; use Edit instead
+        panel.add(new JScrollPane(stopTable), BorderLayout.CENTER);
+        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        JButton addButton = new JButton("Add");
+        JButton editButton = new JButton("Edit");
+        JButton removeButton = new JButton("Remove");
+        // BEYOND CSC110: each lambda (e -> ...) is the code that runs when that button is clicked.
+        addButton.addActionListener(e -> addStop());
+        editButton.addActionListener(e -> editStop());
+        removeButton.addActionListener(e -> removeStop());
+        buttons.add(addButton);
+        buttons.add(editButton);
+        buttons.add(removeButton);
+        panel.add(buttons, BorderLayout.SOUTH);
+        return panel;
+    }
+
+    // Shows the Add Stop form until Trip accepts the stop or the user clicks Cancel.
+    private void addStop() {
+        StopDialog dialog = new StopDialog();
+        String error;
+        do {
+            if (!dialog.showDialog(this, "Add Stop")) {
+                return;
+            }
+            error = dialog.readNumbers();
+            if (error.equals("")) {
+                error = trip.addStop(dialog.getStopName(), dialog.getDay(), dialog.getCategory(), dialog.getCost());
+            }
+            if (!error.equals("")) {
+                showError(error);
+            }
+        } while (!error.equals(""));
+        refresh();
+    }
+
+    // Same as addStop, but the form starts filled in with the selected stop.
+    private void editStop() {
+        int index = stopTable.getSelectedRow();
+        if (index == -1) {
+            showError("Pick a stop first.");
+            return;
+        }
+        StopDialog dialog = new StopDialog(trip.getStop(index));
+        String error;
+        do {
+            if (!dialog.showDialog(this, "Edit Stop")) {
+                return;
+            }
+            error = dialog.readNumbers();
+            if (error.equals("")) {
+                error = trip.editStop(index, dialog.getStopName(), dialog.getDay(), dialog.getCategory(), dialog.getCost());
+            }
+            if (!error.equals("")) {
+                showError(error);
+            }
+        } while (!error.equals(""));
+        refresh();
+    }
+
+    private void removeStop() {
+        String error = trip.removeStop(stopTable.getSelectedRow());
+        if (!error.equals("")) {
+            showError(error);
+        }
+        refresh();
     }
 
     // A two-column table: setting name on the left, its current value on the right.
@@ -148,5 +228,21 @@ public class MainWindow extends JFrame {
         budgetValue.setText(String.format("$%,.2f", trip.getBudget()));
         limitValue.setText(trip.getDailyLimitMinutes() / 60 + "h " + trip.getDailyLimitMinutes() % 60 + "m per day");
         daysValue.setText(trip.getNumDays() + " days");
+        refreshStopRows();
+    }
+
+    // Rebuilds the stop table from the trip, one row per stop, in trip order.
+    private void refreshStopRows() {
+        stopRows.setRowCount(0);
+        for (int i = 0; i < trip.getStopCount(); i++) {
+            Stop stop = trip.getStop(i);
+            String driveHere = stop.getLeg().toString();
+            if (i == 0) {
+                driveHere = "(start of trip)";
+            }
+            Object[] row = {i + 1, stop.getDay(), stop.getName(), stop.getCategory(),
+                    String.format("$%,.2f", stop.getCost()), driveHere};
+            stopRows.addRow(row);
+        }
     }
 }

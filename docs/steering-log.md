@@ -45,3 +45,10 @@ You'll use these in your write-up and slides. Template:
 - **How I steered / corrected Claude:** After seeing the app, I said the summary line was confusing and asked for a table-like layout. Claude changed it to a two-column "Current trip settings" table. I asked whether to do colors now or later and agreed to wait until more of the screen is built (after F2–F6).
 - **What I learned:** A setter checks first and returns early, so a bad value is never stored. Labels that refresh() updates must be fields (scope), but labels that never change can be local. The Java window only shows features that are built, unlike the full prototype.
 - **Next:** /build-feature F2 (add / edit / remove stops), then a styling pass after F6.
+
+## 2026-11-30 — F2 Add / edit / remove stops
+- **Goal:** Build F2: add, edit, and remove stops, with validation (blank/duplicate name, day range, negative cost, days never going backwards).
+- **What I asked for:** Said "go" on the mini-plan (Trip methods + 3 tests + StopDialog + Add/Edit/Remove buttons). Asked how to run the app, ran `bash run.sh`, and checked manual tests #3–#6 myself. They worked.
+- **How I steered / corrected Claude:** I didn't change Claude's plan or code this time. I approved it and tested it. At checkpoint, Claude pointed out that the "Drive here" column shows the code words "(Missing)"/"(Outdated)" instead of my D18 screen wording, and I chose to fix it in F4.
+- **What I learned:** editStop keeps the old Leg because a new Leg() starts MISSING, and editing a stop doesn't change which stop comes before it (D8). Add/remove change the previous stop, so they mark legs OUTDATED. You run the app from Terminal with `cd` into the project folder, then `bash run.sh`.
+- **Next:** /build-feature F3 (Move Up / Move Down). In F4, switch the "Drive here" column to the D18 screen wording ("⚠ Re-check" instead of "Outdated") and check manual test #7.

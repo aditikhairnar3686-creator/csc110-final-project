@@ -62,7 +62,105 @@ public class Trip {
         if (days < 1) {
             return "Number of days must be at least 1.";
         }
+        for (Stop stop : stops) {
+            if (stop.getDay() > days) {
+                return "\"" + stop.getName() + "\" is on Day " + stop.getDay() + ". Move or remove it before shortening the trip.";
+            }
+        }
         numDays = days;
         return "";
+    }
+
+    // Adds a stop after the last stop with the same or an earlier day (D16),
+    // so day numbers never go backwards. The stop after it now has a different previous stop.
+    public String addStop(String name, int day, String category, double cost) {
+        String error = validateStop(name, day, category, cost, -1);
+        if (!error.equals("")) {
+            return error;
+        }
+        int position = 0;
+        for (int i = 0; i < stops.size(); i++) {
+            if (stops.get(i).getDay() <= day) {
+                position = i + 1;
+            }
+        }
+        stops.add(position, new Stop(name.trim(), day, category, cost));
+        markOutdated(position + 1);
+        return "";
+    }
+
+    // Replaces a stop with an edited copy that keeps its old leg (D8: editing doesn't outdate).
+    // The new day must still fit between the stops before and after it (D6).
+    public String editStop(int index, String name, int day, String category, double cost) {
+        if (!isValidIndex(index)) {
+            return "Pick a stop first.";
+        }
+        String error = validateStop(name, day, category, cost, index);
+        if (!error.equals("")) {
+            return error;
+        }
+        if (index > 0 && day < stops.get(index - 1).getDay()) {
+            return "Day " + day + " is earlier than the stop before it. Remove the stop and add it again to move it.";
+        }
+        if (index < stops.size() - 1 && day > stops.get(index + 1).getDay()) {
+            return "Day " + day + " is later than the stop after it. Remove the stop and add it again to move it.";
+        }
+        Leg oldLeg = stops.get(index).getLeg();
+        stops.set(index, new Stop(name.trim(), day, category, cost, oldLeg));
+        return "";
+    }
+
+    // Removes a stop. The stop that moves up into its place now has a different previous stop.
+    public String removeStop(int index) {
+        if (!isValidIndex(index)) {
+            return "Pick a stop first.";
+        }
+        stops.remove(index);
+        markOutdated(index);
+        return "";
+    }
+
+    // Checks shared by addStop and editStop. skipIndex is the stop being edited (-1 when adding).
+    private String validateStop(String name, int day, String category, double cost, int skipIndex) {
+        if (name == null || name.trim().equals("")) {
+            return "Stop name can't be blank.";
+        }
+        if (name.contains("|")) {
+            return "Stop name can't contain the | symbol.";
+        }
+        if (isNameTaken(name, skipIndex)) {
+            return "There's already a stop named \"" + name.trim() + "\".";
+        }
+        if (day < 1 || day > numDays) {
+            return "Day must be from 1 to " + numDays + ".";
+        }
+        if (!Stop.isValidCategory(category)) {
+            return "Pick a category from the list.";
+        }
+        if (cost < 0) {
+            return "Cost can't be negative.";
+        }
+        return "";
+    }
+
+    // true if another stop (not the one at skipIndex) already has this name, ignoring capitals.
+    private boolean isNameTaken(String name, int skipIndex) {
+        for (int i = 0; i < stops.size(); i++) {
+            if (i != skipIndex && stops.get(i).getName().equalsIgnoreCase(name.trim())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean isValidIndex(int index) {
+        return index >= 0 && index < stops.size();
+    }
+
+    // Marks the leg of the stop at this index outdated. Does nothing if there is no such stop.
+    private void markOutdated(int index) {
+        if (isValidIndex(index)) {
+            stops.get(index).getLeg().markOutdated();
+        }
     }
 }
