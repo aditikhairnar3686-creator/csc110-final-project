@@ -41,8 +41,7 @@ Warnings (not pop-ups) show in the Summary: the red over-budget banner, days "(o
 ![Main window](images/prototype-main.png)
 
 ## What I found clicking through
-<!-- Draft from decisions D18 and D19. Reword these in your own words. -->
-- The word **"leg"** confused me. It's a programmer word, not something a traveler says. On screen it's now **"Drive here (from previous stop)"** and the button is **Edit Drive**. The Java class is still `Leg` (D18).
-- **"OUTDATED"** didn't tell me what to do. Now it shows **⚠ Re-check**, plus ✓ OK and Not entered, with a help line under the table that explains each one. The `CURRENT`/`OUTDATED`/`MISSING` constants in the code stay the same (D18).
-- The plain **"OVER BUDGET"** text was easy to miss. Now there's a red banner that says how much I'm over, with an **Update budget** button that jumps to the budget box. The rule itself didn't change (D19).
-- No requirement was missing. Every Must feature could be done in the prototype, so the class design didn't change. Only the on-screen words did.
+- I noticed that changing the column name from "Leg" to "Drive here" makes the purpose of the information easier to understand. It explains that the distance and time are for traveling from the previous stop.
+- When a new stop is added between two existing stops, the driving details for the next stop may no longer be accurate. The "Re-check" status helps users understand that they need to review those details.
+- The over-budget warning makes it easier for users to notice when their trip costs more than their planned budget. I also liked that the "Update budget" button takes them directly to the budget field instead of making them search for it.
+- After clicking through the prototype, I found that all the required features were available and worked as expected. The main improvements were to the wording and visual feedback, which made the application easier to understand.
