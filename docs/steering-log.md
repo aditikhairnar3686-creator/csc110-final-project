@@ -38,3 +38,10 @@ You'll use these in your write-up and slides. Template:
 - **How I steered / corrected Claude:** Clicking through, I found "leg" and "OUTDATED" confusing. I had the screen say "Drive here" / "Edit Drive" and "⚠ Re-check", while the code keeps `Leg` and `OUTDATED` (D18). The plain "OVER BUDGET" text was easy to miss, so I asked for a red banner with an "Update budget" button (D19).
 - **What I learned:** The words on screen can differ from the names in the code. The UI decides what to display, and the model keeps the rules. Finding confusing words in a cheap HTML draft is easier than changing Swing code later.
 - **Next:** /build-feature for the model classes (Stop, Leg, Trip) with tests, then the Swing main window.
+
+## 2026-11-30 — F1 Trip settings
+- **Goal:** Build F1: set the trip budget, daily drive limit, and number of days, with validation.
+- **What I asked for:** Approved the mini-plan (Leg, Stop, Trip + 3 tests + MainWindow settings row). Asked Claude to open the prototype in Safari and to launch the app; I tested all 3 manual checks myself (−50 budget, 6h 0m limit, "abc" days) and they passed.
+- **How I steered / corrected Claude:** After seeing the app, I said the summary line was confusing and asked for a table-like layout. Claude changed it to a two-column "Current trip settings" table. I asked whether to do colors now or later and agreed to wait until more of the screen is built (after F2–F6).
+- **What I learned:** A setter checks first and returns early, so a bad value is never stored. Labels that refresh() updates must be fields (scope), but labels that never change can be local. The Java window only shows features that are built, unlike the full prototype.
+- **Next:** /build-feature F2 (add / edit / remove stops), then a styling pass after F6.

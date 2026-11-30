@@ -39,7 +39,7 @@ Rules and their reasons are in `docs/decisions.md` (D1–D9). Words are defined 
 
 ## Features by priority
 ### Must (needed for requirements)
-- [ ] F1 Trip settings: budget, daily drive limit, number of days
+- [x] F1 Trip settings: budget, daily drive limit, number of days
 - [ ] F2 Add / edit / remove stops, with validation
 - [ ] F3 Reorder stops (Move Up / Move Down)
 - [ ] F4 Legs: enter distance + time; CURRENT / OUTDATED / MISSING status
@@ -73,8 +73,8 @@ Rules and their reasons are in `docs/decisions.md` (D1–D9). Words are defined 
 ## Manual test checklist
 | # | Do this | Expect this | Pass? |
 |---|---|---|---|
-| 1 | Set budget to −50 | Error: budget can't be negative; old value kept | ☐ |
-| 2 | Set daily limit to 6h 0m | Summary shows limit 6h 0m | ☐ |
+| 1 | Set budget to −50 | Error: budget can't be negative; old value kept | ☑ |
+| 2 | Set daily limit to 6h 0m | Summary shows limit 6h 0m | ☑ |
 | 3 | Add stop "Santa Barbara", Day 2, Sightseeing, $25 | Stop appears in list; planned cost +$25; its leg shows MISSING | ☐ |
 | 4 | Add a stop with blank name, or cost −10, or day 9 | Clear error message; nothing added | ☐ |
 | 5 | Add a second stop named "las vegas" | Error: name already used | ☐ |
