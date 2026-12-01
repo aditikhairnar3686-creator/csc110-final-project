@@ -66,4 +66,34 @@ public class TripTest {
         assertEquals("San Francisco", trip.getStop(1).getName());
         assertEquals(Leg.OUTDATED, trip.getStop(1).getLeg().getStatus());
     }
+
+    @Test
+    void movingStopUpSwapsOrderAndOutdatesAffectedLegs() {
+        Trip trip = new Trip();
+        trip.addStop("San Diego", 1, Stop.LODGING, 0);
+        trip.addStop("Los Angeles", 2, Stop.SIGHTSEEING, 45);
+        trip.addStop("Santa Monica", 2, Stop.FOOD, 20);
+        trip.addStop("San Francisco", 3, Stop.FOOD, 60);
+        for (int i = 1; i < 4; i++) {
+            trip.getStop(i).getLeg().setEstimate(100, 120);
+        }
+        assertEquals("", trip.moveUp(2));
+        assertEquals("Santa Monica", trip.getStop(1).getName());
+        assertEquals("Los Angeles", trip.getStop(2).getName());
+        assertEquals(Leg.OUTDATED, trip.getStop(1).getLeg().getStatus());
+        assertEquals(Leg.OUTDATED, trip.getStop(2).getLeg().getStatus());
+        assertEquals(Leg.OUTDATED, trip.getStop(3).getLeg().getStatus());
+    }
+
+    @Test
+    void cannotMoveAcrossDaysOrPastTheEnds() {
+        Trip trip = new Trip();
+        trip.addStop("Los Angeles", 2, Stop.SIGHTSEEING, 45);
+        trip.addStop("San Francisco", 3, Stop.FOOD, 60);
+        assertNotEquals("", trip.moveUp(1));
+        assertNotEquals("", trip.moveUp(0));
+        assertNotEquals("", trip.moveDown(1));
+        assertEquals("Los Angeles", trip.getStop(0).getName());
+        assertEquals("San Francisco", trip.getStop(1).getName());
+    }
 }

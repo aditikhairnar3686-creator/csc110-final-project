@@ -52,3 +52,10 @@ You'll use these in your write-up and slides. Template:
 - **How I steered / corrected Claude:** I didn't change Claude's plan or code this time. I approved it and tested it. At checkpoint, Claude pointed out that the "Drive here" column shows the code words "(Missing)"/"(Outdated)" instead of my D18 screen wording, and I chose to fix it in F4.
 - **What I learned:** editStop keeps the old Leg because a new Leg() starts MISSING, and editing a stop doesn't change which stop comes before it (D8). Add/remove change the previous stop, so they mark legs OUTDATED. You run the app from Terminal with `cd` into the project folder, then `bash run.sh`.
 - **Next:** /build-feature F3 (Move Up / Move Down). In F4, switch the "Drive here" column to the D18 screen wording ("⚠ Re-check" instead of "Outdated") and check manual test #7.
+
+## 2026-11-30 — F3 Reorder stops
+- **Goal:** Build F3: Move Up / Move Down for stops, only within the same day (D6), and mark the affected legs OUTDATED.
+- **What I asked for:** Said "go" on the mini-plan (Trip.moveUp/moveDown + 2 tests + two buttons in MainWindow). Ran the app and checked manual tests #8 and #9 myself. The swap worked and moving across days gave the error.
+- **How I steered / corrected Claude:** I didn't change Claude's plan or code this time. I approved it and tested it.
+- **What I learned:** A swap marks three legs outdated: the two stops that swapped, plus the stop after them, because its previous stop changed. markOutdated checks the index first (a guard check), so calling it past the end of the list doesn't crash.
+- **Next:** /build-feature F4 (legs: enter distance + time). Also switch the "Drive here" column to the D18 wording and check manual test #7.

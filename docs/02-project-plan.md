@@ -41,7 +41,7 @@ Rules and their reasons are in `docs/decisions.md` (D1–D9). Words are defined 
 ### Must (needed for requirements)
 - [x] F1 Trip settings: budget, daily drive limit, number of days
 - [x] F2 Add / edit / remove stops, with validation
-- [ ] F3 Reorder stops (Move Up / Move Down)
+- [x] F3 Reorder stops (Move Up / Move Down)
 - [ ] F4 Legs: enter distance + time; CURRENT / OUTDATED / MISSING status
 - [ ] F5 Search by name; filter by day or category
 - [ ] F6 Summary: totals, remaining budget, over-budget flag, over-limit days, incomplete warning
@@ -80,8 +80,8 @@ Rules and their reasons are in `docs/decisions.md` (D1–D9). Words are defined 
 | 5 | Add a second stop named "las vegas" | Error: name already used | ☑ |
 | 6 | Edit a stop's cost from $25 to $40 | Planned cost updates; its leg status unchanged | ☑ |
 | 7 | Remove a middle stop | Stop gone; the next stop's leg becomes OUTDATED | ☐ |
-| 8 | Move a stop up past the stop before it (same day) | Order changes; affected legs become OUTDATED | ☐ |
-| 9 | Move a Day 3 stop above a Day 2 stop | Error: days can't go backwards; order unchanged | ☐ |
+| 8 | Move a stop up past the stop before it (same day) | Order changes; affected legs become OUTDATED | ☑ |
+| 9 | Move a Day 3 stop above a Day 2 stop | Error: days can't go backwards; order unchanged | ☑ |
 | 10 | Enter leg LA → Santa Barbara: 95 mi, 1h 45m | Leg shows CURRENT; totals increase | ☐ |
 | 11 | Enter a leg with −20 miles or −5 minutes | Error message; leg unchanged | ☐ |
 | 12 | Try to enter a leg for the first stop | Rejected: first stop has no previous stop | ☐ |

@@ -120,6 +120,45 @@ public class Trip {
         return "";
     }
 
+    // Swaps a stop with the one above it. Only allowed on the same day, so days never go backwards (D6).
+    public String moveUp(int index) {
+        if (!isValidIndex(index)) {
+            return "Pick a stop first.";
+        }
+        if (index == 0) {
+            return "This is already the first stop.";
+        }
+        return swapWithNext(index - 1);
+    }
+
+    // Swaps a stop with the one below it. Only allowed on the same day (D6).
+    public String moveDown(int index) {
+        if (!isValidIndex(index)) {
+            return "Pick a stop first.";
+        }
+        if (index == stops.size() - 1) {
+            return "This is already the last stop.";
+        }
+        return swapWithNext(index);
+    }
+
+    // Swaps the stops at index and index + 1. All three stops from index to index + 2
+    // now have a different previous stop, so their legs become outdated.
+    private String swapWithNext(int index) {
+        Stop first = stops.get(index);
+        Stop second = stops.get(index + 1);
+        if (first.getDay() != second.getDay()) {
+            return "Stops can only swap with a stop on the same day, so days don't go backwards. "
+                    + "To change a stop's day, use Edit.";
+        }
+        stops.set(index, second);
+        stops.set(index + 1, first);
+        markOutdated(index);
+        markOutdated(index + 1);
+        markOutdated(index + 2);
+        return "";
+    }
+
     // Checks shared by addStop and editStop. skipIndex is the stop being edited (-1 when adding).
     private String validateStop(String name, int day, String category, double cost, int skipIndex) {
         if (name == null || name.trim().equals("")) {

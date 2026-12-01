@@ -76,9 +76,15 @@ public class MainWindow extends JFrame {
         addButton.addActionListener(e -> addStop());
         editButton.addActionListener(e -> editStop());
         removeButton.addActionListener(e -> removeStop());
+        JButton upButton = new JButton("Move Up");
+        JButton downButton = new JButton("Move Down");
+        upButton.addActionListener(e -> moveStop(true));
+        downButton.addActionListener(e -> moveStop(false));
         buttons.add(addButton);
         buttons.add(editButton);
         buttons.add(removeButton);
+        buttons.add(upButton);
+        buttons.add(downButton);
         panel.add(buttons, BorderLayout.SOUTH);
         return panel;
     }
@@ -132,6 +138,26 @@ public class MainWindow extends JFrame {
             showError(error);
         }
         refresh();
+    }
+
+    // Moves the selected stop one place up (or down), then keeps it selected
+    // so the button can be clicked again.
+    private void moveStop(boolean up) {
+        int index = stopTable.getSelectedRow();
+        int newIndex = index + 1;
+        String error;
+        if (up) {
+            newIndex = index - 1;
+            error = trip.moveUp(index);
+        } else {
+            error = trip.moveDown(index);
+        }
+        if (!error.equals("")) {
+            showError(error);
+            return;
+        }
+        refresh();
+        stopTable.setRowSelectionInterval(newIndex, newIndex);
     }
 
     // A two-column table: setting name on the left, its current value on the right.
