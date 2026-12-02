@@ -8,6 +8,7 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
+import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
 import java.awt.GridLayout;
@@ -67,8 +68,10 @@ public class MainWindow extends JFrame {
         JPanel panel = new JPanel(new BorderLayout());
         panel.setBorder(BorderFactory.createTitledBorder("Stops"));
         stopTable.setDefaultEditor(Object.class, null); // rows can't be typed into; use Edit instead
+        stopTable.setDefaultRenderer(Object.class, new StopCellRenderer()); // wraps long text, red Re-check
         panel.add(new JScrollPane(stopTable), BorderLayout.CENTER);
-        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        // BEYOND CSC110: GridLayout(0, 3, ...) puts the buttons in rows of 3, so none get cut off.
+        JPanel buttons = new JPanel(new GridLayout(0, 3, 6, 6));
         JButton addButton = new JButton("Add");
         JButton editButton = new JButton("Edit");
         JButton removeButton = new JButton("Remove");
@@ -85,8 +88,27 @@ public class MainWindow extends JFrame {
         buttons.add(removeButton);
         buttons.add(upButton);
         buttons.add(downButton);
-        panel.add(buttons, BorderLayout.SOUTH);
+        JButton driveButton = new JButton("Edit Drive");
+        driveButton.addActionListener(e -> editLeg());
+        buttons.add(driveButton);
+        JPanel bottom = new JPanel(new BorderLayout());
+        bottom.add(buttons, BorderLayout.NORTH);
+        bottom.add(buildHelpNote(), BorderLayout.SOUTH);
+        panel.add(bottom, BorderLayout.SOUTH);
         return panel;
+    }
+
+    // The one-line help under the stop buttons. A JTextArea (not a JLabel) so it wraps
+    // onto a second line in a narrow window instead of being cut off with "...".
+    private JTextArea buildHelpNote() {
+        JTextArea note = new JTextArea("Drive here = the drive from the previous stop. "
+                + "⚠ Re-check = a stop before it changed, so enter the drive again.");
+        note.setLineWrap(true);
+        note.setWrapStyleWord(true);
+        note.setEditable(false);
+        note.setOpaque(false);
+        note.setFont(new JLabel().getFont());
+        return note;
     }
 
     // Shows the Add Stop form until Trip accepts the stop or the user clicks Cancel.
@@ -158,6 +180,36 @@ public class MainWindow extends JFrame {
         }
         refresh();
         stopTable.setRowSelectionInterval(newIndex, newIndex);
+    }
+
+    // Shows the drive form for the selected stop until Trip accepts the numbers or the user cancels.
+    private void editLeg() {
+        int index = stopTable.getSelectedRow();
+        if (index == -1) {
+            showError("Pick a stop first.");
+            return;
+        }
+        if (index == 0) {
+            showError("The first stop is the start of the trip, so there is no drive to it.");
+            return;
+        }
+        Stop stop = trip.getStop(index);
+        LegDialog dialog = new LegDialog(stop.getLeg());
+        String error;
+        do {
+            if (!dialog.showDialog(this, "Drive to " + stop.getName())) {
+                return;
+            }
+            error = dialog.readNumbers();
+            if (error.equals("")) {
+                error = trip.setLeg(index, dialog.getMiles(), dialog.getHours(), dialog.getMinutes());
+            }
+            if (!error.equals("")) {
+                showError(error);
+            }
+        } while (!error.equals(""));
+        refresh();
+        stopTable.setRowSelectionInterval(index, index);
     }
 
     // A two-column table: setting name on the left, its current value on the right.
@@ -262,7 +314,7 @@ public class MainWindow extends JFrame {
         stopRows.setRowCount(0);
         for (int i = 0; i < trip.getStopCount(); i++) {
             Stop stop = trip.getStop(i);
-            String driveHere = stop.getLeg().toString();
+            String driveHere = describeLeg(stop.getLeg());
             if (i == 0) {
                 driveHere = "(start of trip)";
             }
@@ -270,5 +322,17 @@ public class MainWindow extends JFrame {
                     String.format("$%,.2f", stop.getCost()), driveHere};
             stopRows.addRow(row);
         }
+    }
+
+    // The friendly screen words for a leg (D18): "95.0 mi, 1h 45m ✓ OK", "… ⚠ Re-check", or "Not entered".
+    private String describeLeg(Leg leg) {
+        if (leg.getStatus().equals(Leg.MISSING)) {
+            return "Not entered";
+        }
+        String numbers = leg.getMiles() + " mi, " + leg.getMinutes() / 60 + "h " + leg.getMinutes() % 60 + "m";
+        if (leg.isCurrent()) {
+            return numbers + "  ✓ OK";
+        }
+        return numbers + "  ⚠ Re-check";
     }
 }

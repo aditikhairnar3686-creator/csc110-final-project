@@ -96,4 +96,31 @@ public class TripTest {
         assertEquals("Los Angeles", trip.getStop(0).getName());
         assertEquals("San Francisco", trip.getStop(1).getName());
     }
+
+    @Test
+    void cannotEnterDriveForFirstStopOrMissingStop() {
+        Trip trip = new Trip();
+        trip.addStop("San Diego", 1, Stop.LODGING, 0);
+        trip.addStop("Los Angeles", 1, Stop.SIGHTSEEING, 45);
+        assertNotEquals("", trip.setLeg(0, 120, 2, 10));
+        assertNotEquals("", trip.setLeg(5, 120, 2, 10));
+        assertEquals(Leg.MISSING, trip.getStop(0).getLeg().getStatus());
+    }
+
+    @Test
+    void rejectsBadDriveNumbersThenStoresGoodOnesAsMinutes() {
+        Trip trip = new Trip();
+        trip.addStop("San Diego", 1, Stop.LODGING, 0);
+        trip.addStop("Los Angeles", 1, Stop.SIGHTSEEING, 45);
+        assertNotEquals("", trip.setLeg(1, -20, 1, 0));
+        assertNotEquals("", trip.setLeg(1, 95, -1, 0));
+        assertNotEquals("", trip.setLeg(1, 95, 1, 60));
+        assertEquals(Leg.MISSING, trip.getStop(1).getLeg().getStatus());
+
+        assertEquals("", trip.setLeg(1, 95, 1, 45));
+        Leg leg = trip.getStop(1).getLeg();
+        assertEquals(Leg.CURRENT, leg.getStatus());
+        assertEquals(95.0, leg.getMiles());
+        assertEquals(105, leg.getMinutes());
+    }
 }

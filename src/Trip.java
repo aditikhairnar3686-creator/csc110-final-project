@@ -159,6 +159,28 @@ public class Trip {
         return "";
     }
 
+    // Enters the drive from the previous stop to the stop at index (D2).
+    // Hours + minutes are stored as whole minutes; minutes must be 0-59 (D17).
+    public String setLeg(int index, double miles, int hours, int minutes) {
+        if (!isValidIndex(index)) {
+            return "Pick a stop first.";
+        }
+        if (index == 0) {
+            return "The first stop is the start of the trip, so there is no drive to it.";
+        }
+        if (miles < 0) {
+            return "Miles can't be negative.";
+        }
+        if (hours < 0) {
+            return "Hours can't be negative.";
+        }
+        if (minutes < 0 || minutes > 59) {
+            return "Minutes must be from 0 to 59 (for 90 minutes, type 1h 30m).";
+        }
+        stops.get(index).getLeg().setEstimate(miles, hours * 60 + minutes);
+        return "";
+    }
+
     // Checks shared by addStop and editStop. skipIndex is the stop being edited (-1 when adding).
     private String validateStop(String name, int day, String category, double cost, int skipIndex) {
         if (name == null || name.trim().equals("")) {

@@ -42,13 +42,13 @@ Rules and their reasons are in `docs/decisions.md` (D1–D9). Words are defined 
 - [x] F1 Trip settings: budget, daily drive limit, number of days
 - [x] F2 Add / edit / remove stops, with validation
 - [x] F3 Reorder stops (Move Up / Move Down)
-- [ ] F4 Legs: enter distance + time; CURRENT / OUTDATED / MISSING status
+- [x] F4 Legs: enter distance + time; CURRENT / OUTDATED / MISSING status
 - [ ] F5 Search by name; filter by day or category
 - [ ] F6 Summary: totals, remaining budget, over-budget flag, over-limit days, incomplete warning
 - [ ] F7 Save / load `data/trip.txt` + sample San Diego → LA → SF → Las Vegas trip
 ### Should (makes it good)
 - [ ] Confirm box before removing a stop
-- [ ] Color: red for over-limit days / over budget, yellow for outdated legs
+- [ ] Color: red for over-limit days / over budget (Re-check drive cells already red, D20)
 ### Could (stretch)
 - [ ] Printable day-by-day itinerary screen (only after feature freeze is safe)
 
@@ -82,9 +82,9 @@ Rules and their reasons are in `docs/decisions.md` (D1–D9). Words are defined 
 | 7 | Remove a middle stop | Stop gone; the next stop's leg becomes OUTDATED | ☐ |
 | 8 | Move a stop up past the stop before it (same day) | Order changes; affected legs become OUTDATED | ☑ |
 | 9 | Move a Day 3 stop above a Day 2 stop | Error: days can't go backwards; order unchanged | ☑ |
-| 10 | Enter leg LA → Santa Barbara: 95 mi, 1h 45m | Leg shows CURRENT; totals increase | ☐ |
-| 11 | Enter a leg with −20 miles or −5 minutes | Error message; leg unchanged | ☐ |
-| 12 | Try to enter a leg for the first stop | Rejected: first stop has no previous stop | ☐ |
+| 10 | Enter leg LA → Santa Barbara: 95 mi, 1h 45m | Leg shows CURRENT; totals increase | ☑ |
+| 11 | Enter a leg with −20 miles or −5 minutes | Error message; leg unchanged | ☑ |
+| 12 | Try to enter a leg for the first stop | Rejected: first stop has no previous stop | ☑ |
 | 13 | Make one leg OUTDATED | Summary shows "⚠ Incomplete: 1 outdated…"; that leg not in totals | ☐ |
 | 14 | Search "vegas" | Only stops with "vegas" in the name show (any capitals) | ☐ |
 | 15 | Filter Day 3, then filter Food | Only Day 3 stops, then only Food stops show | ☐ |

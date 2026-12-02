@@ -96,3 +96,8 @@ Newest at the bottom. Template:
 ## D19: Red over-budget banner with an "Update budget" button
 **Decided:** When planned cost > budget, the summary shows a red banner "⚠ You are over budget by $X. Want to update your budget?" with an **Update budget** button that puts the cursor in the budget box. The rule itself (D4) doesn't change.
 **Why:** The plain "OVER BUDGET" text was easy to miss; the button gives the user a quick next step.
+
+## D20: "⚠ Re-check" drive cells are red
+**Decided:** In the stop table, a "Drive here" cell that shows ⚠ Re-check (OUTDATED) is painted red. Only that cell changes, not the whole row. This replaces "yellow for outdated legs" in the plan's Should list.
+**Why:** I asked for it while testing F4: a red cell is easier to spot than plain text, so I notice which drives to enter again.
+**Other options:** Yellow (the original plan); color the whole row.
