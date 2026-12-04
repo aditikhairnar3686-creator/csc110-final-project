@@ -12,6 +12,10 @@ import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
 import java.awt.GridLayout;
+import java.util.ArrayList;
+import javax.swing.JComboBox;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 
 // The main screen. It shows the trip and lets the user change it,
 // but every change goes through a Trip method, which checks the rules.
@@ -30,6 +34,12 @@ public class MainWindow extends JFrame {
     private String[] columnNames = {"#", "Day", "Name", "Category", "Cost", "Drive here (from previous stop)"};
     private DefaultTableModel stopRows = new DefaultTableModel(columnNames, 0);
     private JTable stopTable = new JTable(stopRows);
+    // Search + filter (F5). shownStops = the stops in the table right now, in row order.
+    private JTextField searchBox = new JTextField(12);
+    // BEYOND CSC110: a JComboBox is a drop-down list; <String> means its choices are Strings.
+    private JComboBox<String> dayFilter = new JComboBox<String>();
+    private JComboBox<String> categoryFilter = new JComboBox<String>();
+    private ArrayList<Stop> shownStops = new ArrayList<Stop>();
 
     public MainWindow(Trip trip) {
         super("Mile Marker");
@@ -69,6 +79,7 @@ public class MainWindow extends JFrame {
         panel.setBorder(BorderFactory.createTitledBorder("Stops"));
         stopTable.setDefaultEditor(Object.class, null); // rows can't be typed into; use Edit instead
         stopTable.setDefaultRenderer(Object.class, new StopCellRenderer()); // wraps long text, red Re-check
+        panel.add(buildFilterBar(), BorderLayout.NORTH);
         panel.add(new JScrollPane(stopTable), BorderLayout.CENTER);
         // BEYOND CSC110: GridLayout(0, 3, ...) puts the buttons in rows of 3, so none get cut off.
         JPanel buttons = new JPanel(new GridLayout(0, 3, 6, 6));
@@ -96,6 +107,41 @@ public class MainWindow extends JFrame {
         bottom.add(buildHelpNote(), BorderLayout.SOUTH);
         panel.add(bottom, BorderLayout.SOUTH);
         return panel;
+    }
+
+    // The row above the stop table: search by name, filter by day, filter by category.
+    // Changing any of them redraws the table right away.
+    private JPanel buildFilterBar() {
+        JPanel bar = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        bar.add(new JLabel("Search name"));
+        bar.add(searchBox);
+        bar.add(new JLabel("  Day"));
+        bar.add(dayFilter);
+        bar.add(new JLabel("  Category"));
+        categoryFilter.addItem("All categories");
+        for (String category : Stop.CATEGORIES) {
+            categoryFilter.addItem(category);
+        }
+        bar.add(categoryFilter);
+        JButton showAllButton = new JButton("Show all");
+        bar.add(showAllButton);
+        // BEYOND CSC110: these lambdas run when a drop-down choice or the button is clicked.
+        dayFilter.addActionListener(e -> refreshStopRows());
+        categoryFilter.addActionListener(e -> refreshStopRows());
+        showAllButton.addActionListener(e -> clearFilters());
+        // BEYOND CSC110: a DocumentListener runs each time the text in the box changes (typing or pasting).
+        searchBox.getDocument().addDocumentListener(new DocumentListener() {
+            public void insertUpdate(DocumentEvent e) { refreshStopRows(); }
+            public void removeUpdate(DocumentEvent e) { refreshStopRows(); }
+            public void changedUpdate(DocumentEvent e) { refreshStopRows(); }
+        });
+        return bar;
+    }
+
+    private void clearFilters() {
+        searchBox.setText("");
+        dayFilter.setSelectedIndex(0);
+        categoryFilter.setSelectedIndex(0);
     }
 
     // The one-line help under the stop buttons. A JTextArea (not a JLabel) so it wraps
@@ -132,7 +178,7 @@ public class MainWindow extends JFrame {
 
     // Same as addStop, but the form starts filled in with the selected stop.
     private void editStop() {
-        int index = stopTable.getSelectedRow();
+        int index = getSelectedIndex();
         if (index == -1) {
             showError("Pick a stop first.");
             return;
@@ -155,7 +201,7 @@ public class MainWindow extends JFrame {
     }
 
     private void removeStop() {
-        String error = trip.removeStop(stopTable.getSelectedRow());
+        String error = trip.removeStop(getSelectedIndex());
         if (!error.equals("")) {
             showError(error);
         }
@@ -165,11 +211,14 @@ public class MainWindow extends JFrame {
     // Moves the selected stop one place up (or down), then keeps it selected
     // so the button can be clicked again.
     private void moveStop(boolean up) {
-        int index = stopTable.getSelectedRow();
-        int newIndex = index + 1;
+        int index = getSelectedIndex();
+        if (index == -1) {
+            showError("Pick a stop first.");
+            return;
+        }
+        Stop moving = trip.getStop(index);
         String error;
         if (up) {
-            newIndex = index - 1;
             error = trip.moveUp(index);
         } else {
             error = trip.moveDown(index);
@@ -179,12 +228,12 @@ public class MainWindow extends JFrame {
             return;
         }
         refresh();
-        stopTable.setRowSelectionInterval(newIndex, newIndex);
+        selectStop(moving);
     }
 
     // Shows the drive form for the selected stop until Trip accepts the numbers or the user cancels.
     private void editLeg() {
-        int index = stopTable.getSelectedRow();
+        int index = getSelectedIndex();
         if (index == -1) {
             showError("Pick a stop first.");
             return;
@@ -209,7 +258,7 @@ public class MainWindow extends JFrame {
             }
         } while (!error.equals(""));
         refresh();
-        stopTable.setRowSelectionInterval(index, index);
+        selectStop(stop);
     }
 
     // A two-column table: setting name on the left, its current value on the right.
@@ -306,22 +355,77 @@ public class MainWindow extends JFrame {
         budgetValue.setText(String.format("$%,.2f", trip.getBudget()));
         limitValue.setText(trip.getDailyLimitMinutes() / 60 + "h " + trip.getDailyLimitMinutes() % 60 + "m per day");
         daysValue.setText(trip.getNumDays() + " days");
+        refreshDayFilter();
         refreshStopRows();
     }
 
-    // Rebuilds the stop table from the trip, one row per stop, in trip order.
+    // Fills the Day drop-down with "All days", "Day 1" ... up to the trip's number of days.
+    // Only rebuilds it when the number of days changed, so the user's choice is kept.
+    private void refreshDayFilter() {
+        if (dayFilter.getItemCount() == trip.getNumDays() + 1) {
+            return;
+        }
+        dayFilter.removeAllItems();
+        dayFilter.addItem("All days");
+        for (int day = 1; day <= trip.getNumDays(); day++) {
+            dayFilter.addItem("Day " + day);
+        }
+    }
+
+    // The position in the trip of the stop picked in the table, or -1 if none is picked.
+    // The table may be filtered, so row 0 is not always stop 0; we look the stop up instead.
+    private int getSelectedIndex() {
+        int row = stopTable.getSelectedRow();
+        if (row < 0 || row >= shownStops.size()) {
+            return -1;
+        }
+        return trip.getIndexOf(shownStops.get(row));
+    }
+
+    // Highlights this stop's row again after the table is rebuilt (if it is still shown).
+    private void selectStop(Stop stop) {
+        int row = shownStops.indexOf(stop);
+        if (row != -1) {
+            stopTable.setRowSelectionInterval(row, row);
+        }
+    }
+
+    // Rebuilds the stop table with only the stops that match the search and filters.
+    // The # column is the stop's real place in the trip, even when some stops are hidden.
     private void refreshStopRows() {
+        shownStops = trip.getMatchingStops(searchBox.getText(), getDayChoice(), getCategoryChoice());
         stopRows.setRowCount(0);
-        for (int i = 0; i < trip.getStopCount(); i++) {
-            Stop stop = trip.getStop(i);
+        for (Stop stop : shownStops) {
+            int index = trip.getIndexOf(stop);
             String driveHere = describeLeg(stop.getLeg());
-            if (i == 0) {
+            if (index == 0) {
                 driveHere = "(start of trip)";
             }
-            Object[] row = {i + 1, stop.getDay(), stop.getName(), stop.getCategory(),
+            Object[] row = {index + 1, stop.getDay(), stop.getName(), stop.getCategory(),
                     String.format("$%,.2f", stop.getCost()), driveHere};
             stopRows.addRow(row);
         }
+        if (shownStops.size() == 0 && trip.getStopCount() > 0) {
+            Object[] row = {"", "", "No stops match.", "", "", ""};
+            stopRows.addRow(row);
+        }
+    }
+
+    // 0 for "All days", otherwise the day number picked. "Day 3" is item 3 in the list.
+    private int getDayChoice() {
+        int choice = dayFilter.getSelectedIndex();
+        if (choice < 0) {
+            return 0;
+        }
+        return choice;
+    }
+
+    // "" for "All categories", otherwise the category picked.
+    private String getCategoryChoice() {
+        if (categoryFilter.getSelectedIndex() <= 0) {
+            return "";
+        }
+        return (String) categoryFilter.getSelectedItem();
     }
 
     // The friendly screen words for a leg (D18): "95.0 mi, 1h 45m ✓ OK", "… ⚠ Re-check", or "Not entered".

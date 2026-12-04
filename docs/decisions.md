@@ -101,3 +101,8 @@ Newest at the bottom. Template:
 **Decided:** In the stop table, a "Drive here" cell that shows ⚠ Re-check (OUTDATED) is painted red. Only that cell changes, not the whole row. This replaces "yellow for outdated legs" in the plan's Should list.
 **Why:** I asked for it while testing F4: a red cell is easier to spot than plain text, so I notice which drives to enter again.
 **Other options:** Yellow (the original plan); color the whole row.
+
+## D21: Buttons still work while the stop list is filtered
+**Decided:** When search or a filter hides some stops, the **#** column still shows each stop's real place in the trip. Edit, Remove, Move Up/Down, and Edit Drive act on that real stop (the window finds it with `Trip.getIndexOf`). A move can jump past hidden stops, but the days-can't-go-backwards rule (D6) still applies. A **Show all** button clears the search and both filters.
+**Why:** This matches the prototype, and the user doesn't have to clear the filter before changing a stop they just found.
+**Other options:** Turn off the change buttons while a filter is on.

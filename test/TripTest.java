@@ -1,6 +1,8 @@
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
+import java.util.ArrayList;
+
 import org.junit.jupiter.api.Test;
 
 // Tests for the rules that Trip enforces.
@@ -122,5 +124,34 @@ public class TripTest {
         assertEquals(Leg.CURRENT, leg.getStatus());
         assertEquals(95.0, leg.getMiles());
         assertEquals(105, leg.getMinutes());
+    }
+
+    // A small trip used by the search and filter tests.
+    private Trip makeSearchTrip() {
+        Trip trip = new Trip();
+        trip.addStop("San Diego", 1, Stop.LODGING, 0);
+        trip.addStop("Santa Barbara", 2, Stop.SIGHTSEEING, 25);
+        trip.addStop("Taco Stand", 2, Stop.FOOD, 12);
+        trip.addStop("Las Vegas", 3, Stop.FOOD, 40);
+        return trip;
+    }
+
+    @Test
+    void searchIgnoresCapitalsAndMatchesPartOfName() {
+        Trip trip = makeSearchTrip();
+        ArrayList<Stop> found = trip.getMatchingStops("VEG", 0, "");
+        assertEquals(1, found.size());
+        assertEquals("Las Vegas", found.get(0).getName());
+        assertEquals(3, trip.getIndexOf(found.get(0)));
+    }
+
+    @Test
+    void dayAndCategoryFiltersCombineAndBlankMeansAny() {
+        Trip trip = makeSearchTrip();
+        assertEquals(4, trip.getMatchingStops("", 0, "").size());
+        assertEquals(2, trip.getMatchingStops("", 2, "").size());
+        ArrayList<Stop> found = trip.getMatchingStops("", 2, Stop.FOOD);
+        assertEquals(1, found.size());
+        assertEquals("Taco Stand", found.get(0).getName());
     }
 }

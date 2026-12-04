@@ -66,3 +66,10 @@ You'll use these in your write-up and slides. Template:
 - **How I steered / corrected Claude:** I told Claude I couldn't see the Edit Drive button. First it turned out old app windows were still open. Then Claude found the real bug: the button row was too wide and Swing cut off the last button, so Claude put the buttons in two rows. I reported that adding a stop "between" didn't show a change. Claude explained that a drive that was never entered stays "Not entered", and that a new stop is placed by its day (D16). I asked for Re-check drives to turn red. I picked red over the plan's yellow, on just that cell (D20). I also asked for long text to wrap onto a new line instead of showing "…".
 - **What I learned:** A running app doesn't change when the code changes. You have to close it and run `bash run.sh` again. FlowLayout hides buttons that don't fit instead of wrapping them. Only a ✓ OK drive can become ⚠ Re-check.
 - **Next:** Test manual #7 (remove a middle stop). Then /build-feature F6 (Summary: totals, remaining budget, over budget, over-limit days, incomplete warning).
+
+## 2026-12-03 — F5 Search & filter
+- **Goal:** Build F5: search stops by name and filter by day or category.
+- **What I asked for:** Said "next". Claude suggested F6 (Summary) because the build order schedules it first, but I chose F5 instead. I said "go" on the mini-plan (Trip.getMatchingStops + getIndexOf, 2 tests, and a filter bar in MainWindow). I ran the app and checked that search and filter both worked (manual tests #14 and #15). I also asked Claude to open the HTML prototype.
+- **How I steered / corrected Claude:** I picked F5 over Claude's suggested F6. I accepted the plan that buttons keep working on the real stop while the list is filtered (D21).
+- **What I learned:** When the table is filtered, a row number is no longer the stop's index in the trip. The window has to look the stop up with getIndexOf.
+- **Next:** /build-feature F6 (Summary). Test manual #7 (remove a middle stop).

@@ -43,7 +43,7 @@ Rules and their reasons are in `docs/decisions.md` (D1–D9). Words are defined 
 - [x] F2 Add / edit / remove stops, with validation
 - [x] F3 Reorder stops (Move Up / Move Down)
 - [x] F4 Legs: enter distance + time; CURRENT / OUTDATED / MISSING status
-- [ ] F5 Search by name; filter by day or category
+- [x] F5 Search by name; filter by day or category
 - [ ] F6 Summary: totals, remaining budget, over-budget flag, over-limit days, incomplete warning
 - [ ] F7 Save / load `data/trip.txt` + sample San Diego → LA → SF → Las Vegas trip
 ### Should (makes it good)
@@ -86,8 +86,8 @@ Rules and their reasons are in `docs/decisions.md` (D1–D9). Words are defined 
 | 11 | Enter a leg with −20 miles or −5 minutes | Error message; leg unchanged | ☑ |
 | 12 | Try to enter a leg for the first stop | Rejected: first stop has no previous stop | ☑ |
 | 13 | Make one leg OUTDATED | Summary shows "⚠ Incomplete: 1 outdated…"; that leg not in totals | ☐ |
-| 14 | Search "vegas" | Only stops with "vegas" in the name show (any capitals) | ☐ |
-| 15 | Filter Day 3, then filter Food | Only Day 3 stops, then only Food stops show | ☐ |
+| 14 | Search "vegas" | Only stops with "vegas" in the name show (any capitals) | ☑ |
+| 15 | Filter Day 3, then filter Food | Only Day 3 stops, then only Food stops show | ☑ |
 | 16 | Add a $300 stop so cost > budget | "Over budget" flag; remaining budget negative | ☐ |
 | 17 | Make one day's legs total more than the limit | That day flagged over the limit | ☐ |
 | 18 | Save, close, run again | Same stops, order, legs + statuses, budget, limit, days | ☐ |

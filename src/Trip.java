@@ -181,6 +181,33 @@ public class Trip {
         return "";
     }
 
+    // Search + filter (F5). Returns the stops that match all three, in trip order.
+    // "" means any name, 0 means any day, "" means any category. Name search ignores capitals.
+    public ArrayList<Stop> getMatchingStops(String nameText, int day, String category) {
+        String lowerText = nameText.trim().toLowerCase();
+        ArrayList<Stop> matches = new ArrayList<Stop>();
+        for (Stop stop : stops) {
+            boolean nameOk = stop.getName().toLowerCase().contains(lowerText);
+            boolean dayOk = day == 0 || stop.getDay() == day;
+            boolean categoryOk = category.equals("") || stop.getCategory().equals(category);
+            if (nameOk && dayOk && categoryOk) {
+                matches.add(stop);
+            }
+        }
+        return matches;
+    }
+
+    // Position of this stop in the full list, or -1 if it isn't in the trip.
+    // Lets the window act on a stop picked from a filtered list.
+    public int getIndexOf(Stop stop) {
+        for (int i = 0; i < stops.size(); i++) {
+            if (stops.get(i) == stop) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
     // Checks shared by addStop and editStop. skipIndex is the stop being edited (-1 when adding).
     private String validateStop(String name, int day, String category, double cost, int skipIndex) {
         if (name == null || name.trim().equals("")) {
