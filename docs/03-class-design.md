@@ -4,7 +4,7 @@
 ## Big picture
 `Trip` is the **manager**: it owns the `ArrayList<Stop>`, the budget, the daily drive limit, and the number of days,
 and it checks **every rule**. Each `Stop` holds one `Leg` (the drive *from the previous stop to this stop*).
-The Swing UI (`MainWindow`, `StopDialog`, `LegDialog`) never changes the list itself. It calls a `Trip` method,
+The Swing UI (`MainWindow`, `StopDialog`) never changes the list itself. It calls a `Trip` method,
 and the method returns a `String`: `""` means it worked, anything else is the error message to show (D11).
 `TripFileStore` saves and loads the trip as plain text in `data/trip.txt`.
 
@@ -15,7 +15,6 @@ classDiagram
     Main --> MainWindow : opens
     MainWindow --> Trip : calls methods on
     MainWindow --> StopDialog : opens
-    MainWindow --> LegDialog : opens
     MainWindow --> TripFileStore : saves with
     TripFileStore --> Trip : reads / writes
     Trip "1" o-- "*" Stop : stops (in order)
@@ -48,6 +47,7 @@ classDiagram
         +moveUp(int) String
         +moveDown(int) String
         +setLeg(int, double, int, int) String
+        +editStopAndDrive(...) String
         +getTotalMiles() double
         +isOverBudget() boolean
         +isDayOverLimit(int) boolean
@@ -134,6 +134,8 @@ No setters: to edit a stop, `Trip.editStop` replaces it with a new `Stop` that k
 | `removeStop(int index)` → `String` | Remove; marks the stop that moves up into its place outdated |
 | `moveUp(int index)` / `moveDown(int index)` → `String` | Swap with the neighbour. Rejected for the top stop (up) / bottom stop (down), and unless both stops have the **same day** (D6). Marks the swapped stops and the stop after them outdated |
 | `setLeg(int index, double miles, int hours, int minutes)` → `String` | Reject bad index, first stop, negatives, minutes over 59 (D17); then `leg.setEstimate(miles, hours * 60 + minutes)` |
+| `editStopAndDrive(index, name, day, category, cost, changeDrive, miles, hours, minutes)` → `String` | The one Edit form (D22). Checks the drive (if `changeDrive`) and the stop **before** changing anything, then `editStop` + `setLeg`. `changeDrive` false = drive boxes left blank, drive keeps its status |
+| private `checkDrive(index, miles, hours, minutes)` → `String` | The drive rules, shared by `setLeg` and `editStopAndDrive` |
 | `addLoadedStop(Stop stop)` | Append as-is while loading (no outdating) |
 | `getTotalMiles()`, `getTotalMinutes()` | Add up CURRENT legs, skipping the first stop |
 | `getPlannedCost()`, `getRemainingBudget()`, `isOverBudget()` | Cost totals; over = cost **>** budget |
@@ -168,9 +170,8 @@ No setters: to edit a stop, `Trip.editStop` replaces it with a new `Stop` that k
 | Class | Responsibility |
 |---|---|
 | `Main` | Entry point: makes a `TripFileStore`, loads the trip (or a new empty `Trip` plus a message), opens `MainWindow` |
-| `MainWindow` (extends `JFrame`) | Stop list with each leg's status, Add/Edit/Remove/Move Up/Move Down/Edit Leg/Save buttons, search box + day/category filters, trip settings, and the summary area (totals, remaining budget, over-budget, over-limit days, ⚠ Incomplete) |
-| `StopDialog` | Pop-up form for adding/editing a stop (category from a dropdown filled from `Stop.CATEGORIES`). A plain class (no inheritance) that shows its form with `JOptionPane.showConfirmDialog`; `readNumbers()` turns the day/cost text into numbers |
-| `LegDialog` | Pop-up form for miles + hours + minutes |
+| `MainWindow` (extends `JFrame`) | Stop list with each leg's status, Add/Edit/Remove/Move Up/Move Down/Save buttons, search box + day/category filters, trip settings, and the summary area (totals, remaining budget, over-budget, over-limit days, ⚠ Incomplete) |
+| `StopDialog` | Pop-up form for adding/editing a stop (category from a dropdown filled from `Stop.CATEGORIES`). The Edit version also has Miles / Hours / Minutes for the drive here (D22): OK drives start filled in, Re-check / Not entered start blank with a hint, first stop's boxes are greyed out. A plain class (no inheritance) that shows its form with `JOptionPane.showConfirmDialog`; `readNumbers()` turns the text into numbers (a blank drive box = 0; all three blank = don't change the drive) |
 | `StopCellRenderer` (extends `JTextArea`) | Draws each stop-table cell: wraps long text onto a new line (row grows) and paints ⚠ Re-check drive cells red (D20) |
 
 Totals are **never stored** in fields; `Trip` adds them up fresh every time the screen refreshes. That is how "changing a stop updates the rest of the plan" stays true automatically.
@@ -189,7 +190,8 @@ UI rule: read the fields, call the `Trip` method, and if the returned `String` i
 | New stop's leg starts MISSING | `Leg()` constructor |
 | Add/remove/reorder makes affected legs OUTDATED | `Trip.addStop/removeStop/moveUp/moveDown` → `Leg.markOutdated` |
 | Editing name/cost/category/day doesn't outdate a leg | `Trip.editStop` (doesn't touch the leg) |
-| Leg: stop must exist and not be first; miles/hours ≥ 0; minutes 0–59 (D17) | `Trip.setLeg` |
+| Leg: stop must exist and not be first; miles/hours ≥ 0; minutes 0–59 (D17) | `Trip.checkDrive` (used by `setLeg`, `editStopAndDrive`) |
+| Edit changes nothing if any part is wrong; blank drive keeps its status (D22) | `Trip.editStopAndDrive` |
 | First stop's leg ignored | `Trip` totals and counts start at index 1 |
 | Totals count only CURRENT legs | `Trip.getTotalMiles/getTotalMinutes/getDayMinutes` |
 | Over budget = cost > budget | `Trip.isOverBudget` |

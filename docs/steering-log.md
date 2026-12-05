@@ -73,3 +73,10 @@ You'll use these in your write-up and slides. Template:
 - **How I steered / corrected Claude:** I picked F5 over Claude's suggested F6. I accepted the plan that buttons keep working on the real stop while the list is filtered (D21).
 - **What I learned:** When the table is filtered, a row number is no longer the stop's index in the trip. The window has to look the stop up with getIndexOf.
 - **Next:** /build-feature F6 (Summary). Test manual #7 (remove a middle stop).
+
+## 2026-12-05 — F6 Summary + one Edit form (D22)
+- **Goal:** Build F6 (totals, remaining budget, over-budget flag, over-limit days, ⚠ Incomplete warning), then merge Edit Drive into the Edit form.
+- **What I asked for:** F6 Summary with red color for over-limit days / over budget. After F6, one Edit feature instead of separate Edit and Edit Drive buttons.
+- **How I steered / corrected Claude:** I asked for one Edit form for a stop and its drive (D22). LegDialog and the Edit Drive button were removed; Re-check drives start blank so renaming never secretly approves old numbers.
+- **What I learned:** Totals are never stored in fields. Trip adds them up fresh every time the screen refreshes, so changing a stop updates the rest of the plan automatically.
+- **Next:** /build-feature F7 (Save / load + sample trip).

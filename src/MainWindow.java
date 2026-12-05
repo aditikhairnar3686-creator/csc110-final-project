@@ -1,4 +1,5 @@
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.FlowLayout;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -30,6 +31,14 @@ public class MainWindow extends JFrame {
     private JLabel budgetValue = new JLabel();
     private JLabel limitValue = new JLabel();
     private JLabel daysValue = new JLabel();
+
+    private JLabel milesValue = new JLabel();
+    private JLabel driveTimeValue = new JLabel();
+    private JLabel costValue = new JLabel();
+    private JLabel remainingValue = new JLabel();
+    private JLabel budgetCheckValue = new JLabel();
+    private JLabel overLimitDaysValue = new JLabel();
+    private JLabel incompleteNote = new JLabel();
     // BEYOND CSC110: a JTable shows rows and columns; the DefaultTableModel holds the rows it shows.
     private String[] columnNames = {"#", "Day", "Name", "Category", "Cost", "Drive here (from previous stop)"};
     private DefaultTableModel stopRows = new DefaultTableModel(columnNames, 0);
@@ -48,7 +57,7 @@ public class MainWindow extends JFrame {
         add(buildStopsPanel(), BorderLayout.CENTER);
         add(buildSummaryTable(), BorderLayout.EAST);
         refresh();
-        setSize(900, 500);
+        setSize(1000, 560);
         setLocationRelativeTo(null);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
     }
@@ -99,9 +108,6 @@ public class MainWindow extends JFrame {
         buttons.add(removeButton);
         buttons.add(upButton);
         buttons.add(downButton);
-        JButton driveButton = new JButton("Edit Drive");
-        driveButton.addActionListener(e -> editLeg());
-        buttons.add(driveButton);
         JPanel bottom = new JPanel(new BorderLayout());
         bottom.add(buttons, BorderLayout.NORTH);
         bottom.add(buildHelpNote(), BorderLayout.SOUTH);
@@ -176,22 +182,24 @@ public class MainWindow extends JFrame {
         refresh();
     }
 
-    // Same as addStop, but the form starts filled in with the selected stop.
+    // The one Edit form (D22): same as addStop, but filled in with the selected stop and its drive.
     private void editStop() {
         int index = getSelectedIndex();
         if (index == -1) {
             showError("Pick a stop first.");
             return;
         }
-        StopDialog dialog = new StopDialog(trip.getStop(index));
+        Stop stop = trip.getStop(index);
+        StopDialog dialog = new StopDialog(stop, index == 0);
         String error;
         do {
-            if (!dialog.showDialog(this, "Edit Stop")) {
+            if (!dialog.showDialog(this, "Edit " + stop.getName())) {
                 return;
             }
             error = dialog.readNumbers();
             if (error.equals("")) {
-                error = trip.editStop(index, dialog.getStopName(), dialog.getDay(), dialog.getCategory(), dialog.getCost());
+                error = trip.editStopAndDrive(index, dialog.getStopName(), dialog.getDay(), dialog.getCategory(),
+                        dialog.getCost(), dialog.isDriveChanged(), dialog.getMiles(), dialog.getHours(), dialog.getMinutes());
             }
             if (!error.equals("")) {
                 showError(error);
@@ -231,36 +239,6 @@ public class MainWindow extends JFrame {
         selectStop(moving);
     }
 
-    // Shows the drive form for the selected stop until Trip accepts the numbers or the user cancels.
-    private void editLeg() {
-        int index = getSelectedIndex();
-        if (index == -1) {
-            showError("Pick a stop first.");
-            return;
-        }
-        if (index == 0) {
-            showError("The first stop is the start of the trip, so there is no drive to it.");
-            return;
-        }
-        Stop stop = trip.getStop(index);
-        LegDialog dialog = new LegDialog(stop.getLeg());
-        String error;
-        do {
-            if (!dialog.showDialog(this, "Drive to " + stop.getName())) {
-                return;
-            }
-            error = dialog.readNumbers();
-            if (error.equals("")) {
-                error = trip.setLeg(index, dialog.getMiles(), dialog.getHours(), dialog.getMinutes());
-            }
-            if (!error.equals("")) {
-                showError(error);
-            }
-        } while (!error.equals(""));
-        refresh();
-        selectStop(stop);
-    }
-
     // A two-column table: setting name on the left, its current value on the right.
     private JPanel buildSummaryTable() {
         // BEYOND CSC110: GridLayout(0, 2, ...) lays things out in rows of 2 columns, like a table.
@@ -272,10 +250,92 @@ public class MainWindow extends JFrame {
         table.add(limitValue);
         table.add(new JLabel("Trip length"));
         table.add(daysValue);
-        // Wrapping it keeps the table small in the top-left instead of stretching to fill the window.
-        JPanel wrapper = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        wrapper.add(table);
+        // BEYOND CSC110: BorderLayout places the settings on top and the summary below it.
+        JPanel column = new JPanel(new BorderLayout(0, 10));
+        column.add(table, BorderLayout.NORTH);
+        column.add(buildTripSummary(), BorderLayout.SOUTH);
+        // Wrapping it keeps the column at the top instead of stretching to fill the window.
+        JPanel wrapper = new JPanel(new BorderLayout());
+        wrapper.add(column, BorderLayout.NORTH);
         return wrapper;
+    }
+
+    // The F6 summary: totals, budget, days over the limit, and the incomplete warning.
+    private JPanel buildTripSummary() {
+        JPanel table = new JPanel(new GridLayout(0, 2, 30, 8));
+        table.add(new JLabel("Total distance"));
+        table.add(milesValue);
+        table.add(new JLabel("Total drive time"));
+        table.add(driveTimeValue);
+        table.add(new JLabel("Planned cost"));
+        table.add(costValue);
+        table.add(new JLabel("Remaining budget"));
+        table.add(remainingValue);
+        table.add(new JLabel("Budget check"));
+        table.add(budgetCheckValue);
+        table.add(new JLabel("Days over drive limit"));
+        table.add(overLimitDaysValue);
+        JPanel summary = new JPanel(new BorderLayout(0, 10));
+        summary.setBorder(BorderFactory.createTitledBorder("Trip summary"));
+        summary.add(table, BorderLayout.CENTER);
+        summary.add(incompleteNote, BorderLayout.SOUTH);
+        return summary;
+    }
+
+    // Copies the totals from Trip onto the summary labels. Trip does all the adding up.
+    private void refreshSummary() {
+        milesValue.setText(String.format("%.1f mi", trip.getTotalMiles()));
+        driveTimeValue.setText(formatMinutes(trip.getTotalMinutes()));
+        costValue.setText(String.format("$%,.2f", trip.getPlannedCost()));
+        remainingValue.setText(String.format("$%,.2f", trip.getRemainingBudget()));
+        if (trip.isOverBudget()) {
+            budgetCheckValue.setText("⚠ Over budget");
+            budgetCheckValue.setForeground(Color.RED.darker());
+            remainingValue.setForeground(Color.RED.darker());
+        } else {
+            budgetCheckValue.setText("✓ Within budget");
+            budgetCheckValue.setForeground(Color.BLACK);
+            remainingValue.setForeground(Color.BLACK);
+        }
+        refreshOverLimitDays();
+        refreshIncompleteNote();
+    }
+
+    // Lists every day whose drive time is over the limit, e.g. "Day 2 (7h 45m)".
+    private void refreshOverLimitDays() {
+        String text = "";
+        for (int day = 1; day <= trip.getNumDays(); day++) {
+            if (trip.isDayOverLimit(day)) {
+                if (!text.equals("")) {
+                    text = text + ", ";
+                }
+                text = text + "Day " + day + " (" + formatMinutes(trip.getDayMinutes(day)) + ")";
+            }
+        }
+        if (text.equals("")) {
+            overLimitDaysValue.setText("None");
+            overLimitDaysValue.setForeground(Color.BLACK);
+        } else {
+            overLimitDaysValue.setText("⚠ " + text);
+            overLimitDaysValue.setForeground(Color.RED.darker());
+        }
+    }
+
+    // Warns that the totals leave out drives that are outdated or not entered (D3).
+    private void refreshIncompleteNote() {
+        if (trip.isIncomplete()) {
+            incompleteNote.setText("⚠ Incomplete: " + trip.countOutdatedLegs() + " outdated, "
+                    + trip.countMissingLegs() + " missing (not in totals)");
+            incompleteNote.setForeground(Color.RED.darker());
+        } else {
+            incompleteNote.setText("✓ All drives entered");
+            incompleteNote.setForeground(Color.BLACK);
+        }
+    }
+
+    // Turns whole minutes into screen words, e.g. 105 becomes "1h 45m".
+    private String formatMinutes(int minutes) {
+        return minutes / 60 + "h " + minutes % 60 + "m";
     }
 
     // Reads the boxes, then asks Trip to change each setting. Stops at the first problem.
@@ -353,8 +413,9 @@ public class MainWindow extends JFrame {
         limitMinutesBox.setText("" + trip.getDailyLimitMinutes() % 60);
         daysBox.setText("" + trip.getNumDays());
         budgetValue.setText(String.format("$%,.2f", trip.getBudget()));
-        limitValue.setText(trip.getDailyLimitMinutes() / 60 + "h " + trip.getDailyLimitMinutes() % 60 + "m per day");
+        limitValue.setText(formatMinutes(trip.getDailyLimitMinutes()) + " per day");
         daysValue.setText(trip.getNumDays() + " days");
+        refreshSummary();
         refreshDayFilter();
         refreshStopRows();
     }
@@ -433,7 +494,7 @@ public class MainWindow extends JFrame {
         if (leg.getStatus().equals(Leg.MISSING)) {
             return "Not entered";
         }
-        String numbers = leg.getMiles() + " mi, " + leg.getMinutes() / 60 + "h " + leg.getMinutes() % 60 + "m";
+        String numbers = leg.getMiles() + " mi, " + formatMinutes(leg.getMinutes());
         if (leg.isCurrent()) {
             return numbers + "  ✓ OK";
         }

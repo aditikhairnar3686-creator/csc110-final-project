@@ -154,4 +154,73 @@ public class TripTest {
         assertEquals(1, found.size());
         assertEquals("Taco Stand", found.get(0).getName());
     }
+
+    // A trip with legs in all three states: SD (start), LA (current), SB (current), SF (missing), Vegas (outdated).
+    private Trip makeSummaryTrip() {
+        Trip trip = new Trip();
+        trip.setBudget(100);
+        trip.setDailyLimit(240);
+        trip.addStop("San Diego", 1, Stop.LODGING, 0);
+        trip.addStop("Los Angeles", 1, Stop.SIGHTSEEING, 40);
+        trip.addStop("Santa Barbara", 2, Stop.SIGHTSEEING, 25);
+        trip.addStop("Las Vegas", 3, Stop.ACTIVITY, 35);
+        trip.setLeg(1, 120, 2, 0);
+        trip.setLeg(2, 95, 1, 45);
+        trip.setLeg(3, 350, 5, 30);
+        trip.addStop("San Francisco", 2, Stop.FOOD, 0);
+        return trip;
+    }
+
+    @Test
+    void totalsCountOnlyCurrentLegsAndSkipFirstStop() {
+        Trip trip = makeSummaryTrip();
+        assertEquals(215.0, trip.getTotalMiles());
+        assertEquals(225, trip.getTotalMinutes());
+        assertEquals(1, trip.countOutdatedLegs());
+        assertEquals(1, trip.countMissingLegs());
+        assertEquals(true, trip.isIncomplete());
+    }
+
+    @Test
+    void overBudgetOnlyWhenCostIsMoreThanBudget() {
+        Trip trip = makeSummaryTrip();
+        assertEquals(100.0, trip.getPlannedCost());
+        assertEquals(0.0, trip.getRemainingBudget());
+        assertEquals(false, trip.isOverBudget());
+        trip.addStop("Vegas show", 3, Stop.ACTIVITY, 300);
+        assertEquals(-300.0, trip.getRemainingBudget());
+        assertEquals(true, trip.isOverBudget());
+    }
+
+    @Test
+    void dayOverLimitOnlyWhenDriveIsMoreThanLimit() {
+        Trip trip = makeSummaryTrip();
+        assertEquals(120, trip.getDayMinutes(1));
+        trip.setDailyLimit(120);
+        assertEquals(false, trip.isDayOverLimit(1));
+        trip.setLeg(3, 380, 6, 0);
+        assertEquals(465, trip.getDayMinutes(2));
+        assertEquals(true, trip.isDayOverLimit(2));
+    }
+
+    @Test
+    void editWithBadDriveChangesNothing() {
+        Trip trip = makeSummaryTrip();
+        assertNotEquals("", trip.editStopAndDrive(1, "LA", 1, Stop.SIGHTSEEING, 40, true, -5, 1, 0));
+        assertEquals("Los Angeles", trip.getStop(1).getName());
+        assertEquals(120.0, trip.getStop(1).getLeg().getMiles());
+    }
+
+    @Test
+    void editKeepsRecheckUnlessDriveIsTyped() {
+        Trip trip = makeSummaryTrip();
+        // Las Vegas (index 4) is OUTDATED. Renaming it without a drive keeps it Re-check.
+        assertEquals("", trip.editStopAndDrive(4, "Vegas", 3, Stop.ACTIVITY, 35, false, 0, 0, 0));
+        assertEquals("Vegas", trip.getStop(4).getName());
+        assertEquals(Leg.OUTDATED, trip.getStop(4).getLeg().getStatus());
+        // Typing a drive (blank minutes counted as 0 by the form) makes it CURRENT.
+        assertEquals("", trip.editStopAndDrive(4, "Vegas", 3, Stop.ACTIVITY, 35, true, 330, 5, 0));
+        assertEquals(Leg.CURRENT, trip.getStop(4).getLeg().getStatus());
+        assertEquals(300, trip.getStop(4).getLeg().getMinutes());
+    }
 }

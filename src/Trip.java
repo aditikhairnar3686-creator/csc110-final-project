@@ -162,6 +162,34 @@ public class Trip {
     // Enters the drive from the previous stop to the stop at index (D2).
     // Hours + minutes are stored as whole minutes; minutes must be 0-59 (D17).
     public String setLeg(int index, double miles, int hours, int minutes) {
+        String error = checkDrive(index, miles, hours, minutes);
+        if (!error.equals("")) {
+            return error;
+        }
+        stops.get(index).getLeg().setEstimate(miles, hours * 60 + minutes);
+        return "";
+    }
+
+    // The one Edit form (D22): changes a stop's details and, if changeDrive is true, its drive too.
+    // Everything is checked first, so if anything is wrong NOTHING changes.
+    // changeDrive is false when the drive boxes were left blank: the drive keeps its status.
+    public String editStopAndDrive(int index, String name, int day, String category, double cost,
+                                   boolean changeDrive, double miles, int hours, int minutes) {
+        if (changeDrive) {
+            String driveError = checkDrive(index, miles, hours, minutes);
+            if (!driveError.equals("")) {
+                return driveError;
+            }
+        }
+        String error = editStop(index, name, day, category, cost);
+        if (!error.equals("") || !changeDrive) {
+            return error;
+        }
+        return setLeg(index, miles, hours, minutes);
+    }
+
+    // The drive rules (D2, D17). Returns "" if the drive is allowed, or an error message.
+    private String checkDrive(int index, double miles, int hours, int minutes) {
         if (!isValidIndex(index)) {
             return "Pick a stop first.";
         }
@@ -177,8 +205,79 @@ public class Trip {
         if (minutes < 0 || minutes > 59) {
             return "Minutes must be from 0 to 59 (for 90 minutes, type 1h 30m).";
         }
-        stops.get(index).getLeg().setEstimate(miles, hours * 60 + minutes);
         return "";
+    }
+
+    // Summary totals (F6). Totals are never stored: they are added up fresh each time.
+    // Loops start at 1 because the first stop has no drive to it. Only CURRENT legs count (D3).
+    public double getTotalMiles() {
+        double total = 0;
+        for (int i = 1; i < stops.size(); i++) {
+            Leg leg = stops.get(i).getLeg();
+            if (leg.isCurrent()) {
+                total = total + leg.getMiles();
+            }
+        }
+        return total;
+    }
+
+    public int getTotalMinutes() {
+        int total = 0;
+        for (int i = 1; i < stops.size(); i++) {
+            Leg leg = stops.get(i).getLeg();
+            if (leg.isCurrent()) {
+                total = total + leg.getMinutes();
+            }
+        }
+        return total;
+    }
+
+    public double getPlannedCost() {
+        double total = 0;
+        for (Stop stop : stops) {
+            total = total + stop.getCost();
+        }
+        return total;
+    }
+
+    // Can be negative when the trip is over budget.
+    public double getRemainingBudget() {
+        return budget - getPlannedCost();
+    }
+
+    // Over budget = cost MORE than the budget; equal is OK (D4).
+    public boolean isOverBudget() {
+        return getPlannedCost() > budget;
+    }
+
+    // Drive minutes that arrive on this day (D1). Only CURRENT legs count.
+    public int getDayMinutes(int day) {
+        int total = 0;
+        for (int i = 1; i < stops.size(); i++) {
+            Stop stop = stops.get(i);
+            if (stop.getDay() == day && stop.getLeg().isCurrent()) {
+                total = total + stop.getLeg().getMinutes();
+            }
+        }
+        return total;
+    }
+
+    // Over the limit = MORE than the daily limit; equal is OK (D4).
+    public boolean isDayOverLimit(int day) {
+        return getDayMinutes(day) > dailyLimitMinutes;
+    }
+
+    public int countOutdatedLegs() {
+        return countLegsWithStatus(Leg.OUTDATED);
+    }
+
+    public int countMissingLegs() {
+        return countLegsWithStatus(Leg.MISSING);
+    }
+
+    // true if any leg's numbers can't be trusted, so the totals are not the whole story.
+    public boolean isIncomplete() {
+        return countOutdatedLegs() > 0 || countMissingLegs() > 0;
     }
 
     // Search + filter (F5). Returns the stops that match all three, in trip order.
@@ -243,6 +342,17 @@ public class Trip {
 
     private boolean isValidIndex(int index) {
         return index >= 0 && index < stops.size();
+    }
+
+    // How many legs (not counting the first stop) have this status.
+    private int countLegsWithStatus(String status) {
+        int count = 0;
+        for (int i = 1; i < stops.size(); i++) {
+            if (stops.get(i).getLeg().getStatus().equals(status)) {
+                count++;
+            }
+        }
+        return count;
     }
 
     // Marks the leg of the stop at this index outdated. Does nothing if there is no such stop.

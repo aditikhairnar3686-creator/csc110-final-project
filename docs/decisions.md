@@ -106,3 +106,8 @@ Newest at the bottom. Template:
 **Decided:** When search or a filter hides some stops, the **#** column still shows each stop's real place in the trip. Edit, Remove, Move Up/Down, and Edit Drive act on that real stop (the window finds it with `Trip.getIndexOf`). A move can jump past hidden stops, but the days-can't-go-backwards rule (D6) still applies. A **Show all** button clears the search and both filters.
 **Why:** This matches the prototype, and the user doesn't have to clear the filter before changing a stop they just found.
 **Other options:** Turn off the change buttons while a filter is on.
+
+## D22: One Edit form for a stop and its drive
+**Decided:** The **Edit Drive** button and `LegDialog` are gone. The **Edit** form now has the stop's name, day, category, cost **and** the drive here (miles, hours, minutes). A blank drive box counts as 0. If all three drive boxes are blank, the drive is not changed. OK drives start filled in; ⚠ Re-check and Not entered drives start blank with the old numbers as a hint, so renaming a stop never secretly approves old numbers (D8 still holds). The first stop's drive boxes are greyed out. If anything in the form is wrong, nothing changes (`Trip.editStopAndDrive`). The Add form stays without drive boxes.
+**Why:** After F6 I asked for one Edit feature instead of two buttons; it's quicker to fix a stop and its drive in one place.
+**Other options:** Add drive boxes to Add too; let clicking OK on pre-filled Re-check numbers mark them OK.
