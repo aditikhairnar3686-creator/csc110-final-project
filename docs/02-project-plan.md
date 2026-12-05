@@ -79,17 +79,17 @@ Rules and their reasons are in `docs/decisions.md` (D1–D9). Words are defined 
 | 4 | Add a stop with blank name, or cost −10, or day 9 | Clear error message; nothing added | ☑ |
 | 5 | Add a second stop named "las vegas" | Error: name already used | ☑ |
 | 6 | Edit a stop's cost from $25 to $40 | Planned cost updates; its leg status unchanged | ☑ |
-| 7 | Remove a middle stop | Stop gone; the next stop's leg becomes OUTDATED | ☐ |
+| 7 | Remove a middle stop | Stop gone; the next stop's leg becomes OUTDATED | ☑ |
 | 8 | Move a stop up past the stop before it (same day) | Order changes; affected legs become OUTDATED | ☑ |
 | 9 | Move a Day 3 stop above a Day 2 stop | Error: days can't go backwards; order unchanged | ☑ |
 | 10 | Enter leg LA → Santa Barbara: 95 mi, 1h 45m | Leg shows CURRENT; totals increase | ☑ |
 | 11 | Enter a leg with −20 miles or −5 minutes | Error message; leg unchanged | ☑ |
 | 12 | Try to enter a leg for the first stop | Rejected: first stop has no previous stop | ☑ |
-| 13 | Make one leg OUTDATED | Summary shows "⚠ Incomplete: 1 outdated…"; that leg not in totals | ☐ |
+| 13 | Make one leg OUTDATED | Summary shows "⚠ Incomplete: 1 outdated…"; that leg not in totals | ☑ |
 | 14 | Search "vegas" | Only stops with "vegas" in the name show (any capitals) | ☑ |
 | 15 | Filter Day 3, then filter Food | Only Day 3 stops, then only Food stops show | ☑ |
-| 16 | Add a $300 stop so cost > budget | "Over budget" flag; remaining budget negative | ☐ |
-| 17 | Make one day's legs total more than the limit | That day flagged over the limit | ☐ |
+| 16 | Add a $300 stop so cost > budget | "Over budget" flag; remaining budget negative | ☑ |
+| 17 | Make one day's legs total more than the limit | That day flagged over the limit | ☑ |
 | 18 | Save, close, run again | Same stops, order, legs + statuses, budget, limit, days | ☑ |
 | 19 | Rename `data/trip.txt`, start the app | Friendly message; empty trip; no crash | ☑ |
 
