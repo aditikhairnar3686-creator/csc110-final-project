@@ -45,7 +45,7 @@ Rules and their reasons are in `docs/decisions.md` (D1–D9). Words are defined 
 - [x] F4 Legs: enter distance + time; CURRENT / OUTDATED / MISSING status
 - [x] F5 Search by name; filter by day or category
 - [x] F6 Summary: totals, remaining budget, over-budget flag, over-limit days, incomplete warning
-- [ ] F7 Save / load `data/trip.txt` + sample San Diego → LA → SF → Las Vegas trip
+- [x] F7 Save / load `data/trip.txt` + sample San Diego → LA → SF → Las Vegas trip
 ### Should (makes it good)
 - [ ] Confirm box before removing a stop
 - [x] Color: red for over-limit days / over budget (Re-check drive cells already red, D20)
@@ -90,8 +90,8 @@ Rules and their reasons are in `docs/decisions.md` (D1–D9). Words are defined 
 | 15 | Filter Day 3, then filter Food | Only Day 3 stops, then only Food stops show | ☑ |
 | 16 | Add a $300 stop so cost > budget | "Over budget" flag; remaining budget negative | ☐ |
 | 17 | Make one day's legs total more than the limit | That day flagged over the limit | ☐ |
-| 18 | Save, close, run again | Same stops, order, legs + statuses, budget, limit, days | ☐ |
-| 19 | Rename `data/trip.txt`, start the app | Friendly message; empty trip; no crash | ☐ |
+| 18 | Save, close, run again | Same stops, order, legs + statuses, budget, limit, days | ☑ |
+| 19 | Rename `data/trip.txt`, start the app | Friendly message; empty trip; no crash | ☑ |
 
 ## Demo story (about 4 min)
 1. Open the app: the 7-day San Diego → LA → SF → Las Vegas trip loads.

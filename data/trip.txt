@@ -1,0 +1,12 @@
+TRIP|1200.0|420|7
+STOP|San Diego|1|Lodging|160.0|0.0|0|Missing
+STOP|Balboa Park|1|Sightseeing|0.0|5.0|15|Current
+STOP|Los Angeles|2|Lodging|190.0|120.0|130|Current
+STOP|Griffith Observatory|2|Sightseeing|0.0|10.0|30|Current
+STOP|Santa Monica Pier|3|Activity|40.0|20.0|45|Current
+STOP|San Francisco|4|Lodging|220.0|380.0|360|Current
+STOP|Golden Gate Bridge|4|Sightseeing|0.0|8.0|25|Current
+STOP|Fisherman's Wharf|5|Food|45.0|4.0|15|Current
+STOP|Bakersfield|6|Food|25.0|280.0|260|Current
+STOP|Las Vegas|7|Lodging|200.0|290.0|270|Current
+STOP|The Strip|7|Activity|60.0|3.0|15|Current

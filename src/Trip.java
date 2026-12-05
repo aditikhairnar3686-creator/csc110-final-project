@@ -307,6 +307,12 @@ public class Trip {
         return -1;
     }
 
+    // Used only when loading the saved file: adds the stop at the end, exactly as saved.
+    // Unlike addStop, it doesn't mark any leg outdated, because nothing actually changed.
+    public void addLoadedStop(Stop stop) {
+        stops.add(stop);
+    }
+
     // Checks shared by addStop and editStop. skipIndex is the stop being edited (-1 when adding).
     private String validateStop(String name, int day, String category, double cost, int skipIndex) {
         if (name == null || name.trim().equals("")) {

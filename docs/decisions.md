@@ -111,3 +111,8 @@ Newest at the bottom. Template:
 **Decided:** The **Edit Drive** button and `LegDialog` are gone. The **Edit** form now has the stop's name, day, category, cost **and** the drive here (miles, hours, minutes). A blank drive box counts as 0. If all three drive boxes are blank, the drive is not changed. OK drives start filled in; ⚠ Re-check and Not entered drives start blank with the old numbers as a hint, so renaming a stop never secretly approves old numbers (D8 still holds). The first stop's drive boxes are greyed out. If anything in the form is wrong, nothing changes (`Trip.editStopAndDrive`). The Add form stays without drive boxes.
 **Why:** After F6 I asked for one Edit feature instead of two buttons; it's quicker to fix a stop and its drive in one place.
 **Other options:** Add drive boxes to Add too; let clicking OK on pre-filled Re-check numbers mark them OK.
+
+## D23: Sample trip starts complete
+**Decided:** `data/trip.txt` ships with an 11-stop, 7-day San Diego → LA → SF → Las Vegas trip: budget $1,200, daily limit 7h 0m, planned cost $940, and every drive ✓ OK. No day is over the limit.
+**Why:** The demo story starts with no warnings. Adding Santa Barbara (Day 3) is what makes the San Francisco drive turn ⚠ Re-check, and adding a $300 Vegas show is what pushes the trip over budget.
+**Other options:** Ship some drives already Re-check / Not entered (shows the warning right away, but breaks demo steps 2–3).

@@ -80,3 +80,10 @@ You'll use these in your write-up and slides. Template:
 - **How I steered / corrected Claude:** I asked for one Edit form for a stop and its drive (D22). LegDialog and the Edit Drive button were removed; Re-check drives start blank so renaming never secretly approves old numbers.
 - **What I learned:** Totals are never stored in fields. Trip adds them up fresh every time the screen refreshes, so changing a stop updates the rest of the plan automatically.
 - **Next:** /build-feature F7 (Save / load + sample trip).
+
+## 2026-12-05 — F7 Save / load
+- **Goal:** Build F7: save the trip to data/trip.txt, load it on start, and ship a sample trip.
+- **What I asked for:** Said "go" on the mini-plan, asked to checkpoint F6 first, and told Claude to make up the sample stops. Ran the app and checked manual tests #18 (save, close, reopen) and #19 (missing file). Both passed.
+- **How I steered / corrected Claude:** I chose to checkpoint the F6 work before starting F7 so each feature has its own commit. I let Claude make up the sample trip. Claude changed its own first idea (some drives already Re-check) to all drives OK, so my demo story works (D23).
+- **What I learned:** Loading uses addLoadedStop instead of addStop, because addStop would mark the next drive outdated, start the leg as Missing, and re-place the stop by day. The file is already in order and nothing changed.
+- **Next:** Should items: confirm box before removing a stop. Still to check: manual tests #7, #13, #16, #17.

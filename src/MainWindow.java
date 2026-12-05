@@ -23,6 +23,7 @@ import javax.swing.event.DocumentListener;
 // BEYOND CSC110: "extends JFrame" is inheritance; it makes this class a window.
 public class MainWindow extends JFrame {
     private Trip trip;
+    private TripFileStore store;
 
     private JTextField budgetBox = new JTextField(7);
     private JTextField limitHoursBox = new JTextField(3);
@@ -50,9 +51,10 @@ public class MainWindow extends JFrame {
     private JComboBox<String> categoryFilter = new JComboBox<String>();
     private ArrayList<Stop> shownStops = new ArrayList<Stop>();
 
-    public MainWindow(Trip trip) {
+    public MainWindow(Trip trip, TripFileStore store) {
         super("Mile Marker");
         this.trip = trip;
+        this.store = store;
         add(buildSettingsPanel(), BorderLayout.NORTH);
         add(buildStopsPanel(), BorderLayout.CENTER);
         add(buildSummaryTable(), BorderLayout.EAST);
@@ -103,11 +105,14 @@ public class MainWindow extends JFrame {
         JButton downButton = new JButton("Move Down");
         upButton.addActionListener(e -> moveStop(true));
         downButton.addActionListener(e -> moveStop(false));
+        JButton saveButton = new JButton("Save");
+        saveButton.addActionListener(e -> saveTrip());
         buttons.add(addButton);
         buttons.add(editButton);
         buttons.add(removeButton);
         buttons.add(upButton);
         buttons.add(downButton);
+        buttons.add(saveButton);
         JPanel bottom = new JPanel(new BorderLayout());
         bottom.add(buttons, BorderLayout.NORTH);
         bottom.add(buildHelpNote(), BorderLayout.SOUTH);
@@ -400,6 +405,16 @@ public class MainWindow extends JFrame {
             showError(fieldName + " must be a whole number.");
             return BAD_NUMBER;
         }
+    }
+
+    // Writes the whole trip to data/trip.txt and tells the user if it worked.
+    private void saveTrip() {
+        String result = store.save(trip);
+        if (!result.equals("")) {
+            showError(result);
+            return;
+        }
+        JOptionPane.showMessageDialog(this, "Trip saved to data/trip.txt.", "Saved", JOptionPane.INFORMATION_MESSAGE);
     }
 
     private void showError(String message) {
