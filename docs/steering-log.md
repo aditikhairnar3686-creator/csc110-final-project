@@ -87,3 +87,10 @@ You'll use these in your write-up and slides. Template:
 - **How I steered / corrected Claude:** I chose to checkpoint the F6 work before starting F7 so each feature has its own commit. I let Claude make up the sample trip. Claude changed its own first idea (some drives already Re-check) to all drives OK, so my demo story works (D23).
 - **What I learned:** Loading uses addLoadedStop instead of addStop, because addStop would mark the next drive outdated, start the leg as Missing, and re-place the stop by day. The file is already in order and nothing changed.
 - **Next:** Should items: confirm box before removing a stop. Still to check: manual tests #7, #13, #16, #17.
+
+## 2026-12-05 — Confirm box + fresh-download test
+- **Goal:** Add a confirm box before removing a stop (Should item) and check the app works from a fresh clone of GitHub.
+- **What I asked for:** Asked which manual tests were left, ran #7, #13, #16, #17 (all passed). Asked Claude to build the confirm box and run the fresh-download test without touching my project or sample data.
+- **How I steered / corrected Claude:** I reported that Yes/No wasn't appearing. Claude found the real cause: the window I tested was a leftover copy from its fresh-download test (cloned from GitHub, so it didn't have the new code), still running because its timer didn't close the app. Claude closed it, relaunched from my project folder, and the confirm box worked.
+- **What I learned:** The removeStop() check `index != -1` stops getStop(-1) from crashing when nothing is selected; the "Pick a stop first." rule stays in Trip. A running window only has the code it was started with, so check which copy you're testing. Commands like `cd` go in Terminal (or after `!` in Claude), not in the chat.
+- **Next:** Make the app look more attractive (my idea, before the Dec 7 freeze). Then /final-writeup (README is still the template) and /demo-prep.

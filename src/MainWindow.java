@@ -213,8 +213,19 @@ public class MainWindow extends JFrame {
         refresh();
     }
 
+    // Asks "are you sure?" first. If no stop is picked, Trip.removeStop gives the error instead.
     private void removeStop() {
-        String error = trip.removeStop(getSelectedIndex());
+        int index = getSelectedIndex();
+        if (index != -1) {
+            String name = trip.getStop(index).getName();
+            int answer = JOptionPane.showConfirmDialog(this,
+                    "Remove \"" + name + "\" from the trip?",
+                    "Remove stop?", JOptionPane.YES_NO_OPTION);
+            if (answer != JOptionPane.YES_OPTION) {
+                return;
+            }
+        }
+        String error = trip.removeStop(index);
         if (!error.equals("")) {
             showError(error);
         }

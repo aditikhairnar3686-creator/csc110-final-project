@@ -47,7 +47,7 @@ Rules and their reasons are in `docs/decisions.md` (D1–D9). Words are defined 
 - [x] F6 Summary: totals, remaining budget, over-budget flag, over-limit days, incomplete warning
 - [x] F7 Save / load `data/trip.txt` + sample San Diego → LA → SF → Las Vegas trip
 ### Should (makes it good)
-- [ ] Confirm box before removing a stop
+- [x] Confirm box before removing a stop
 - [x] Color: red for over-limit days / over budget (Re-check drive cells already red, D20)
 ### Could (stretch)
 - [ ] Printable day-by-day itinerary screen (only after feature freeze is safe)
