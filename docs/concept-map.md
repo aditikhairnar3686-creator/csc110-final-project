@@ -15,7 +15,7 @@
 | `for` loop (index) | `Trip.java:213` → `getTotalMiles()`; `Trip.java:82` → `addStop()` | Total loops start at `i = 1` because the first stop has no drive to it; `addStop` loops to find where in the day order the new stop belongs. |
 | Enhanced for-each loop | `Trip.java:235` → `getPlannedCost()`; `Stop.java:52` → `isValidCategory()` | Walks every stop to add up the cost, and walks the categories array to check a category is allowed. |
 | `while` loop | `TripFileStore.java:48` → `load()` | Keeps reading lines while the save file has another line. |
-| `do-while` loop | `MainWindow.java:175` → `addStop()` | Shows the Add Stop form at least once, and again while `Trip` says there's an error, so the user can fix their input instead of losing it. |
+| `do-while` loop | `MainWindow.java:197` → `addStop()` | Shows the Add Stop form at least once, and again while `Trip` says there's an error, so the user can fix their input instead of losing it. |
 | Accumulators & counters | `Trip.java:254` → `getDayMinutes(day)`; `Trip.java:354` → `countLegsWithStatus()` | `total = total + ...` adds up only current drives on one day; a counter counts how many legs are Outdated or Missing. |
 | ⭐ Calculations (`*`, `/`, `%`) | `Trip.java:169` → `setLeg()`; `Leg.java:60` → `toString()` | Hours and minutes are stored as `hours * 60 + minutes`, then shown again with `minutes / 60` (integer division) and `minutes % 60`. |
 | ⭐ `ArrayList` (`add`, `get`, `set`, `remove`, `size`) | `Trip.java:87` → `addStop()` (`add(position, …)`); `Trip.java:147` → `swapWithNext()` (`set`); `Trip.java:118` → `removeStop()` | The list's order *is* the route order, so adding at a position, swapping with `set`, and `remove` are how stops get planned. |
@@ -32,11 +32,12 @@
 | Topic | Where | What it does |
 |---|---|---|
 | Swing GUI | `MainWindow.java`, `StopDialog.java`, `Main.java:11` | Builds the window, the stop table (`JTable`), drop-downs (`JComboBox`), and the Add/Edit form; `invokeLater` starts the window safely. |
-| Layouts | `MainWindow.java:95`, `:260`, `:269` | `GridLayout` and `BorderLayout` decide where buttons and summary labels sit on screen. |
-| Lambdas & listeners | `MainWindow.java:81`, `:100`, `:139`, `:143` | `e -> ...` is the code that runs when a button is clicked or a drop-down changes; a `DocumentListener` re-runs the search as you type. |
-| Inheritance / interfaces (`extends`, `implements`) | `MainWindow.java:23`, `StopCellRenderer.java:9` | `extends JFrame` makes `MainWindow` a window; `StopCellRenderer` extends `JTextArea` and implements `TableCellRenderer` to color and wrap table cells. |
+| Layouts | `MainWindow.java:58`, `:101`, `:283` | `GridLayout` and `BorderLayout` decide where buttons and summary labels sit on screen. |
+| Lambdas & listeners | `MainWindow.java:86`, `:107`, `:161`, `:165` | `e -> ...` is the code that runs when a button is clicked or a drop-down changes; a `DocumentListener` re-runs the search as you type. |
+| Inheritance / interfaces (`extends`, `implements`) | `MainWindow.java:23`, `StopCellRenderer.java:11` | `extends JFrame` makes `MainWindow` a window; `StopCellRenderer` extends `JTextArea` and implements `TableCellRenderer` to color and wrap table cells. |
+| Colors, borders & app-wide styling | `Theme.java:31` → `apply()`, `:45` → `makeCard()` | All the Sage & Cream colors live in one class; `UIManager` changes Swing's defaults for the whole app, and a `Border` draws the white "card" outline with a colored stripe. |
 | File saving / loading | `TripFileStore.java:24` → `save()`, `:42` → `load()` | `PrintWriter` writes one `|`-separated line per stop to `data/trip.txt`; `Scanner` reads it back; `split("\\|")` cuts a line into fields. |
-| Exceptions (`try/catch`) | `TripFileStore.java:25`, `:44`, `:81`; `MainWindow.java:401`, `:412`; `StopDialog.java:97` | Stops the app from crashing when the file is missing or someone types `abc` where a number belongs; shows a message instead. |
+| Exceptions (`try/catch`) | `TripFileStore.java:25`, `:44`, `:81`; `MainWindow.java:425`; `StopDialog.java:97` | Stops the app from crashing when the file is missing or someone types `abc` where a number belongs; shows a message instead. |
 | Casting a Swing value | `StopDialog.java:152` | `(String)` tells Java that the selected drop-down item is a `String`. |
 
 ## My top 3 ⭐ and why they matter (in my words)
