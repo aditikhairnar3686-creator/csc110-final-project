@@ -13,12 +13,12 @@
 | 1 | Point at the table and the summary | "This is a real 7-day trip from San Diego to Las Vegas: 11 stops, a $1,200 budget and a 7-hour daily drive limit, loaded from a save file." | Load on start, totals |
 | 2 | Type `vegas` in **Search name**, then **Show all**. Pick Day **2** in the Day filter, then **Show all** | "I can search by part of a name, ignoring capitals, or filter by day and category." | Search, filter |
 | 3 | **Add** → name `Santa Barbara`, Day `3`, Sightseeing, cost `-10` → OK | "Bad input is rejected with a clear message, and nothing is added." **(error case)** | Validation |
-| 4 | Fix cost to `25` → OK | "It goes in by its day, after Santa Monica, and the San Francisco drive turns red ⚠ Re-check because the stop before it changed." | Add stop, outdated estimates |
+| 4 | Fix cost to `25` → OK | "It goes in by its day, after Santa Monica, and the San Francisco drive turns amber ⚠ Re-check because the stop before it changed." | Add stop, outdated estimates |
 | 5 | Point at the summary | "The old San Francisco drive isn't counted any more, and the summary warns that the trip is incomplete." | Incomplete warning |
 | 6 | Select Santa Barbara → **Edit** → Miles `-20` → OK | "Negative miles are rejected too, and a bad Edit changes nothing." **(error case)** | Reject negative values |
 | 7 | Miles `95`, Hours `1`, Minutes `45` → OK. Then Edit **San Francisco**: `330` mi, `5` h `30` m | "Once I re-enter both drives they show ✓ OK and the warning goes away." Totals should be **1,165 mi · 20h 40m · $965 · $235 left** | Enter drives, totals |
 | 8 | Select **Santa Monica Pier** (first stop of Day 3) → **Move Up** | "Stops can only swap within a day, so the trip can never go backwards in time." | Reorder rule |
-| 9 | Budget `900`, limit `5` h `0` m → **Apply settings** | "Now I'm $65 over budget, which shows as a red banner, and Day 4 has more driving than my limit." | Over budget, over-limit day |
+| 9 | Budget `900`, limit `5` h `0` m → **Apply settings** | "Now I'm $65 over budget, which shows as an amber ⚠ Over budget warning in the summary, and Day 4 has more driving than my limit." | Over budget, over-limit day |
 | 10 | **Save** → close the window → `bash run.sh` | "After closing and reopening, Santa Barbara, both drives, the $900 budget and the 5-hour limit are all still there." | Save & reopen |
 
 **After the demo:** run `git checkout data/trip.txt` so the sample is back for next time (and for the instructor).
@@ -101,7 +101,7 @@ STOP|Los Angeles|2|Lodging|190.0|120.0|130|Current
 
 **8. How I steered Claude**
 - Missing button: Swing cut it off (Dec 2)
-- Red ⚠ Re-check, plain words on screen (D18, D20)
+- Highlighted ⚠ Re-check, plain words on screen (D18, D20)
 - One Edit form for stop + drive (D22)
 - *Visual:* before/after screenshot, or a one-line quote from `docs/steering-log.md`
 

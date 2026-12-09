@@ -172,7 +172,8 @@ No setters: to edit a stop, `Trip.editStop` replaces it with a new `Stop` that k
 | `Main` | Entry point: makes a `TripFileStore`, loads the trip (or a new empty `Trip` plus a message), opens `MainWindow` |
 | `MainWindow` (extends `JFrame`) | Stop list with each leg's status, Add/Edit/Remove/Move Up/Move Down/Save buttons, search box + day/category filters, trip settings, and the summary area (totals, remaining budget, over-budget, over-limit days, ⚠ Incomplete) |
 | `StopDialog` | Pop-up form for adding/editing a stop (category from a dropdown filled from `Stop.CATEGORIES`). The Edit version also has Miles / Hours / Minutes for the drive here (D22): OK drives start filled in, Re-check / Not entered start blank with a hint, first stop's boxes are greyed out. A plain class (no inheritance) that shows its form with `JOptionPane.showConfirmDialog`; `readNumbers()` turns the text into numbers (a blank drive box = 0; all three blank = don't change the drive) |
-| `StopCellRenderer` (extends `JTextArea`) | Draws each stop-table cell: wraps long text onto a new line (row grows) and paints ⚠ Re-check drive cells red (D20) |
+| `StopCellRenderer` (extends `JTextArea`) | Draws each stop-table cell: wraps long text onto a new line (row grows) and highlights ⚠ Re-check drive cells in amber (D20; softened from red in the Dec 8 Sage & Cream polish) |
+| `Theme` | Holds all the Sage & Cream colors and fonts in one place. `apply()` sets Swing's defaults for the whole app; `makeCard()` turns a panel into a white card. Only UI classes use it; it has no rules |
 
 Totals are **never stored** in fields; `Trip` adds them up fresh every time the screen refreshes. That is how "changing a stop updates the rest of the plan" stays true automatically.
 

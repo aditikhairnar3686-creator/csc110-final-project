@@ -17,7 +17,7 @@ Clicking **Save** overwrites it; restore the original with `git checkout data/tr
 - Set a trip budget, a daily drive-time limit, and the number of days
 - Add, edit, remove (with a confirm box), and reorder stops: name, day, category, cost
 - Enter the miles and drive time for each drive between stops (typed in by hand, no maps)
-- Drives turn red **⚠ Re-check** when the stops around them change, and stop counting toward totals
+- Drives are highlighted amber as **⚠ Re-check** when the stops around them change, and stop counting toward totals
 - Search stops by name; filter by day or category
 - Summary: total miles, total drive time, planned cost, remaining budget
 - Warnings for over budget, days over the drive limit, and incomplete drive estimates
