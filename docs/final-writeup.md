@@ -41,3 +41,30 @@ and improving the user interface are equally important.
 If I had one more week, I would work on the printable day-by-day itinerary feature. I think it would be useful for
 travelers because they could have their daily stops and travel plans organized in one place and easily refer to them
 while traveling, even without constantly opening the application.
+
+---
+
+## Appendix: Requirements → How to Test
+Requirements and features are from [02-project-plan.md](02-project-plan.md). **Manual #** = a row in the plan's
+*Manual test checklist*. I ran all 19 and they passed between Nov 30 and Dec 5 (see the [steering log](steering-log.md)).
+**JUnit** = a test in `test/TripTest.java` or `test/TripFileStoreTest.java`. All 20 passed with `bash test.sh` on Dec 9.
+The Dec 8 Sage & Cream change only touched styling and table row heights, and I haven't re-run the manual
+checklist since then. The checklist says "OUTDATED", which is called "⚠ Re-check" on screen.
+
+| Requirement | Feature | How to test (manual) | JUnit test(s) |
+|---|---|---|---|
+| Set a trip budget and daily travel-time limit | F1 | #1, #2 | `rejectsNegativeBudgetAndKeepsOldValue`, `rejectsZeroDailyLimitAndKeepsOldValue`, `rejectsZeroDaysButAcceptsValidDays` |
+| Add, edit, remove stops (name, day, category, cost) | F2 | #3, #6, #7 | `addingStopInMiddleOutdatesNextStopsLeg`, `removingStopOutdatesTheStopThatMovesUp` |
+| Reorder stops | F3 | #8, #9 | `movingStopUpSwapsOrderAndOutdatesAffectedLegs`, `cannotMoveAcrossDaysOrPastTheEnds` |
+| Enter distance and travel time between consecutive stops | F4 | #10 | `rejectsBadDriveNumbersThenStoresGoodOnesAsMinutes` |
+| Reject negative values and connections to missing stops | F4, F2 | #4, #11, #12 | `rejectsBadDriveNumbersThenStoresGoodOnesAsMinutes`, `cannotEnterDriveForFirstStopOrMissingStop`, `editWithBadDriveChangesNothing` |
+| Flag outdated estimates when stops change | F4, F2, F3 | #7, #8 | `addingStopInMiddleOutdatesNextStopsLeg`, `removingStopOutdatesTheStopThatMovesUp`, `editKeepsRecheckUnlessDriveIsTyped` |
+| Search stops by name | F5 | #14 | `searchIgnoresCapitalsAndMatchesPartOfName` |
+| Filter stops by day or category | F5 | #15 | `dayAndCategoryFiltersCombineAndBlankMeansAny` |
+| Total distance, travel time, planned cost, remaining budget | F6 | #3, #10, #16 | `totalsCountOnlyCurrentLegsAndSkipFirstStop`, `overBudgetOnlyWhenCostIsMoreThanBudget` |
+| Flag trip over budget and days over the travel-time limit | F6 | #16, #17 | `overBudgetOnlyWhenCostIsMoreThanBudget`, `dayOverLimitOnlyWhenDriveIsMoreThanLimit` |
+| Clearly show when estimates are incomplete | F6, F4 | #13 | `totalsCountOnlyCurrentLegsAndSkipFirstStop` (checks outdated/missing counts and `isIncomplete`) |
+| Save and reopen with stops, order, legs, budget, limit intact | F7 | #18, #19 | `saveThenLoadKeepsSettingsStopsOrderAndLegs`, `missingFileGivesEmptyTripWithoutCrashing` |
+| Fictional / hand-entered estimates only | F4, F7 | #10 (drives are typed in by hand; the app has no maps or internet) | None (this is a design choice, not a rule to test) |
+| Clear messages for bad input | F1–F4 | #1, #4, #5, #9, #11 | `rejectsBadStopsAndDuplicateNameIgnoringCapitals` |
+| Data stays consistent when things change | F2, F3, F4 | #7, #8, #9 | `addingStopInMiddleOutdatesNextStopsLeg`, `cannotMoveAcrossDaysOrPastTheEnds`, `editWithBadDriveChangesNothing` |

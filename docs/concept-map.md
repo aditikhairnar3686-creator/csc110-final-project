@@ -38,7 +38,7 @@
 | Colors, borders & app-wide styling | `Theme.java:31` → `apply()`, `:45` → `makeCard()` | All the Sage & Cream colors live in one class; `UIManager` changes Swing's defaults for the whole app, and a `Border` draws the white "card" outline with a colored stripe. |
 | File saving / loading | `TripFileStore.java:24` → `save()`, `:42` → `load()` | `PrintWriter` writes one `|`-separated line per stop to `data/trip.txt`; `Scanner` reads it back; `split("\\|")` cuts a line into fields. |
 | Exceptions (`try/catch`) | `TripFileStore.java:25`, `:44`, `:81`; `MainWindow.java:425`; `StopDialog.java:97` | Stops the app from crashing when the file is missing or someone types `abc` where a number belongs; shows a message instead. |
-| Casting a Swing value | `StopDialog.java:152` | `(String)` tells Java that the selected drop-down item is a `String`. |
+| Casting a Swing value | `StopDialog.java:153` | `(String)` tells Java that the selected drop-down item is a `String`. |
 
 ## My top 3 ⭐ and why they matter (in my words)
 1. **ArrayList (add, set, remove):** I used ArrayList to manage the stops in a user's trip. It allows users to add new destinations, update existing ones, and remove stops whenever they want. Without it, managing a trip where the number and order of stops can change would be much harder.
