@@ -1,5 +1,4 @@
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.FlowLayout;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -55,19 +54,24 @@ public class MainWindow extends JFrame {
         super("Mile Marker");
         this.trip = trip;
         this.store = store;
+        // A cream background with space around and between the cards.
+        JPanel content = new JPanel(new BorderLayout(12, 12));
+        content.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
+        // BEYOND CSC110: the "content pane" is the area inside the window that add(...) puts things into.
+        setContentPane(content);
         add(buildSettingsPanel(), BorderLayout.NORTH);
         add(buildStopsPanel(), BorderLayout.CENTER);
         add(buildSummaryTable(), BorderLayout.EAST);
         refresh();
-        setSize(1000, 560);
+        setSize(1080, 640);
         setLocationRelativeTo(null);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
     }
 
     // The row of boxes for budget, daily drive limit, and number of days.
     private JPanel buildSettingsPanel() {
-        JPanel panel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        panel.setBorder(BorderFactory.createTitledBorder("Trip settings"));
+        JPanel panel = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 4));
+        Theme.makeCard(panel, "Trip settings", Theme.POWDER_BLUE);
         panel.add(new JLabel("Budget $"));
         panel.add(budgetBox);
         panel.add(new JLabel("  Daily drive limit"));
@@ -80,20 +84,22 @@ public class MainWindow extends JFrame {
         JButton applyButton = new JButton("Apply settings");
         // BEYOND CSC110: this "lambda" (e -> ...) is the code that runs when the button is clicked.
         applyButton.addActionListener(e -> applySettings());
+        Theme.makeMainButton(applyButton);
         panel.add(applyButton);
         return panel;
     }
 
     // The list of stops, with Add / Edit / Remove buttons under it.
     private JPanel buildStopsPanel() {
-        JPanel panel = new JPanel(new BorderLayout());
-        panel.setBorder(BorderFactory.createTitledBorder("Stops"));
+        JPanel panel = new JPanel(new BorderLayout(0, 8));
+        Theme.makeCard(panel, "Stops", Theme.SAGE);
         stopTable.setDefaultEditor(Object.class, null); // rows can't be typed into; use Edit instead
-        stopTable.setDefaultRenderer(Object.class, new StopCellRenderer()); // wraps long text, red Re-check
+        stopTable.setDefaultRenderer(Object.class, new StopCellRenderer()); // wraps long text, amber Re-check
         panel.add(buildFilterBar(), BorderLayout.NORTH);
-        panel.add(new JScrollPane(stopTable), BorderLayout.CENTER);
+        panel.add(buildTableScroller(), BorderLayout.CENTER);
         // BEYOND CSC110: GridLayout(0, 3, ...) puts the buttons in rows of 3, so none get cut off.
         JPanel buttons = new JPanel(new GridLayout(0, 3, 6, 6));
+        buttons.setOpaque(false); // see-through, so the white card shows behind the buttons
         JButton addButton = new JButton("Add");
         JButton editButton = new JButton("Edit");
         JButton removeButton = new JButton("Remove");
@@ -107,23 +113,38 @@ public class MainWindow extends JFrame {
         downButton.addActionListener(e -> moveStop(false));
         JButton saveButton = new JButton("Save");
         saveButton.addActionListener(e -> saveTrip());
+        Theme.makeMainButton(addButton);
+        Theme.makeMainButton(saveButton);
         buttons.add(addButton);
         buttons.add(editButton);
         buttons.add(removeButton);
         buttons.add(upButton);
         buttons.add(downButton);
         buttons.add(saveButton);
-        JPanel bottom = new JPanel(new BorderLayout());
+        JPanel bottom = new JPanel(new BorderLayout(0, 6));
+        bottom.setOpaque(false);
         bottom.add(buttons, BorderLayout.NORTH);
         bottom.add(buildHelpNote(), BorderLayout.SOUTH);
         panel.add(bottom, BorderLayout.SOUTH);
         return panel;
     }
 
+    // The stop table inside a scroll box, styled to match the white card.
+    private JScrollPane buildTableScroller() {
+        stopTable.setRowHeight(26);
+        stopTable.setShowVerticalLines(false);
+        stopTable.getTableHeader().setFont(Theme.BOLD_FONT);
+        JScrollPane scroller = new JScrollPane(stopTable);
+        scroller.setBorder(BorderFactory.createLineBorder(Theme.BORDER));
+        scroller.getViewport().setBackground(Theme.WHITE);
+        return scroller;
+    }
+
     // The row above the stop table: search by name, filter by day, filter by category.
     // Changing any of them redraws the table right away.
     private JPanel buildFilterBar() {
         JPanel bar = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        bar.setOpaque(false);
         bar.add(new JLabel("Search name"));
         bar.add(searchBox);
         bar.add(new JLabel("  Day"));
@@ -164,7 +185,8 @@ public class MainWindow extends JFrame {
         note.setWrapStyleWord(true);
         note.setEditable(false);
         note.setOpaque(false);
-        note.setFont(new JLabel().getFont());
+        note.setFont(Theme.BODY_FONT);
+        note.setForeground(Theme.MUTED_TEXT);
         return note;
     }
 
@@ -259,7 +281,7 @@ public class MainWindow extends JFrame {
     private JPanel buildSummaryTable() {
         // BEYOND CSC110: GridLayout(0, 2, ...) lays things out in rows of 2 columns, like a table.
         JPanel table = new JPanel(new GridLayout(0, 2, 30, 8));
-        table.setBorder(BorderFactory.createTitledBorder("Current trip settings"));
+        Theme.makeCard(table, "Current trip settings", Theme.LAVENDER);
         table.add(new JLabel("Budget"));
         table.add(budgetValue);
         table.add(new JLabel("Daily drive limit"));
@@ -267,7 +289,7 @@ public class MainWindow extends JFrame {
         table.add(new JLabel("Trip length"));
         table.add(daysValue);
         // BEYOND CSC110: BorderLayout places the settings on top and the summary below it.
-        JPanel column = new JPanel(new BorderLayout(0, 10));
+        JPanel column = new JPanel(new BorderLayout(0, 12));
         column.add(table, BorderLayout.NORTH);
         column.add(buildTripSummary(), BorderLayout.SOUTH);
         // Wrapping it keeps the column at the top instead of stretching to fill the window.
@@ -279,6 +301,7 @@ public class MainWindow extends JFrame {
     // The F6 summary: totals, budget, days over the limit, and the incomplete warning.
     private JPanel buildTripSummary() {
         JPanel table = new JPanel(new GridLayout(0, 2, 30, 8));
+        table.setOpaque(false);
         table.add(new JLabel("Total distance"));
         table.add(milesValue);
         table.add(new JLabel("Total drive time"));
@@ -292,7 +315,7 @@ public class MainWindow extends JFrame {
         table.add(new JLabel("Days over drive limit"));
         table.add(overLimitDaysValue);
         JPanel summary = new JPanel(new BorderLayout(0, 10));
-        summary.setBorder(BorderFactory.createTitledBorder("Trip summary"));
+        Theme.makeCard(summary, "Trip summary", Theme.BLUSH);
         summary.add(table, BorderLayout.CENTER);
         summary.add(incompleteNote, BorderLayout.SOUTH);
         return summary;
@@ -306,12 +329,12 @@ public class MainWindow extends JFrame {
         remainingValue.setText(String.format("$%,.2f", trip.getRemainingBudget()));
         if (trip.isOverBudget()) {
             budgetCheckValue.setText("⚠ Over budget");
-            budgetCheckValue.setForeground(Color.RED.darker());
-            remainingValue.setForeground(Color.RED.darker());
+            budgetCheckValue.setForeground(Theme.WARNING_TEXT);
+            remainingValue.setForeground(Theme.WARNING_TEXT);
         } else {
             budgetCheckValue.setText("✓ Within budget");
-            budgetCheckValue.setForeground(Color.BLACK);
-            remainingValue.setForeground(Color.BLACK);
+            budgetCheckValue.setForeground(Theme.OK_TEXT);
+            remainingValue.setForeground(Theme.TEXT);
         }
         refreshOverLimitDays();
         refreshIncompleteNote();
@@ -330,10 +353,10 @@ public class MainWindow extends JFrame {
         }
         if (text.equals("")) {
             overLimitDaysValue.setText("None");
-            overLimitDaysValue.setForeground(Color.BLACK);
+            overLimitDaysValue.setForeground(Theme.TEXT);
         } else {
             overLimitDaysValue.setText("⚠ " + text);
-            overLimitDaysValue.setForeground(Color.RED.darker());
+            overLimitDaysValue.setForeground(Theme.WARNING_TEXT);
         }
     }
 
@@ -342,10 +365,10 @@ public class MainWindow extends JFrame {
         if (trip.isIncomplete()) {
             incompleteNote.setText("⚠ Incomplete: " + trip.countOutdatedLegs() + " outdated, "
                     + trip.countMissingLegs() + " missing (not in totals)");
-            incompleteNote.setForeground(Color.RED.darker());
+            incompleteNote.setForeground(Theme.WARNING_TEXT);
         } else {
             incompleteNote.setText("✓ All drives entered");
-            incompleteNote.setForeground(Color.BLACK);
+            incompleteNote.setForeground(Theme.OK_TEXT);
         }
     }
 

@@ -1,19 +1,18 @@
-import java.awt.Color;
 import java.awt.Component;
+import javax.swing.BorderFactory;
 import javax.swing.JTable;
 import javax.swing.JTextArea;
 import javax.swing.table.TableCellRenderer;
 
 // Decides how each cell of the stop table is painted: long text wraps onto the next line
-// (the row grows taller to fit), and a "⚠ Re-check" drive is painted red (D20).
+// (the row grows or shrinks to fit), and a "⚠ Re-check" drive is painted soft amber (D20).
 // BEYOND CSC110: "extends JTextArea implements TableCellRenderer" is inheritance plus an interface;
 // it lets Swing use this text area to draw every cell in the table.
 public class StopCellRenderer extends JTextArea implements TableCellRenderer {
-    private static final Color RECHECK_RED = new Color(255, 205, 205);
-
     public StopCellRenderer() {
         setLineWrap(true);
         setWrapStyleWord(true); // break between words, not in the middle of a word
+        setBorder(BorderFactory.createEmptyBorder(4, 8, 4, 8)); // space around the text in each cell
     }
 
     // Swing calls this once for every cell it draws.
@@ -23,18 +22,18 @@ public class StopCellRenderer extends JTextArea implements TableCellRenderer {
         if (value != null) {
             text = value.toString();
         }
-        setText(text);
         setFont(table.getFont());
+        fitRowHeight(table, row);
+        setText(text); // fitRowHeight measured other cells, so put this cell's text back
         chooseColors(table, text, isSelected);
-        makeRowTallEnough(table, row, column);
         return this;
     }
 
-    // Red for a drive that needs re-checking; otherwise the table's normal (or selected) colors.
+    // Amber for a drive that needs re-checking; otherwise the table's normal (or selected) colors.
     private void chooseColors(JTable table, String text, boolean isSelected) {
         if (text.contains("Re-check")) {
-            setBackground(RECHECK_RED);
-            setForeground(Color.RED.darker());
+            setBackground(Theme.AMBER);
+            setForeground(Theme.WARNING_TEXT);
         } else if (isSelected) {
             setBackground(table.getSelectionBackground());
             setForeground(table.getSelectionForeground());
@@ -44,13 +43,30 @@ public class StopCellRenderer extends JTextArea implements TableCellRenderer {
         }
     }
 
-    // Measures how tall the wrapped text is at this column's width, and grows the row if needed.
-    private void makeRowTallEnough(JTable table, int row, int column) {
-        int columnWidth = table.getColumnModel().getColumn(column).getWidth();
-        setSize(columnWidth, 1000);
-        int neededHeight = getPreferredSize().height;
-        if (neededHeight > table.getRowHeight(row)) {
-            table.setRowHeight(row, neededHeight);
+    // Sets the row to the height its tallest cell needs, so rows grow when the window
+    // gets narrower and shrink back when it gets wider. Never shorter than the table's normal row.
+    private void fitRowHeight(JTable table, int row) {
+        int tallest = table.getRowHeight();
+        for (int column = 0; column < table.getColumnCount(); column++) {
+            int height = measureCell(table, row, column);
+            if (height > tallest) {
+                tallest = height;
+            }
         }
+        if (tallest != table.getRowHeight(row)) {
+            table.setRowHeight(row, tallest);
+        }
+    }
+
+    // How tall one cell's wrapped text is at its column's current width.
+    private int measureCell(JTable table, int row, int column) {
+        Object value = table.getValueAt(row, column);
+        String text = "";
+        if (value != null) {
+            text = value.toString();
+        }
+        setText(text);
+        setSize(table.getColumnModel().getColumn(column).getWidth(), 1000);
+        return getPreferredSize().height;
     }
 }

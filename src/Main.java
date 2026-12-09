@@ -13,6 +13,7 @@ public class Main {
     }
 
     private static void openWindow(Trip trip, TripFileStore store, boolean found) {
+        Theme.apply(); // Sage & Cream colors for every window and pop-up
         MainWindow window = new MainWindow(trip, store);
         window.setVisible(true);
         if (!found) {
