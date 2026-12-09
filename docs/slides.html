@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mile Marker — CSC110 Final Project Slides</title>
+<!-- Source for docs/slides.pdf. Content comes from docs/demo-script.md ("Slide content").
+     To rebuild the PDF: open this file in Chrome → Print → Save as PDF (Background graphics on). -->
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  :root {
+    --cream: #F8F6F0; --white: #FFFFFF; --sage: #DCEBE4; --blue: #DCEAF5;
+    --blush: #F3DFDC; --lavender: #E9E4F4; --text: #303A36; --muted: #78827D;
+    --border: #E6EAE7; --button: #8EADA0; --amber: #F5E7C6; --amber-text: #8A6116;
+    --ok: #4F7A68;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--cream); color: var(--text);
+    font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .slide { width: 1280px; height: 720px; padding: 56px 72px; position: relative;
+    background: var(--cream); page-break-after: always; break-after: page; overflow: hidden;
+    display: flex; flex-direction: column; }
+  .slide:last-child { page-break-after: auto; break-after: auto; }
+  .kicker { font-size: 15px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted);
+    font-weight: 600; margin-bottom: 10px; display: flex; align-items: center; gap: 10px; }
+  .kicker .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--button); }
+  h1 { font-size: 44px; line-height: 1.15; font-weight: 700; letter-spacing: -.01em; margin-bottom: 32px; }
+  .body { flex: 1; display: flex; gap: 40px; min-height: 0; }
+  .col { flex: 1; min-width: 0; }
+  ul.points { list-style: none; display: flex; flex-direction: column; gap: 16px; }
+  ul.points li { font-size: 26px; line-height: 1.35; padding-left: 30px; position: relative; }
+  ul.points li::before { content: ""; position: absolute; left: 0; top: 13px; width: 12px; height: 12px;
+    border-radius: 3px; background: var(--button); }
+  .card { background: var(--white); border: 1px solid var(--border); border-radius: 14px; padding: 24px 28px; }
+  .stripe-sage { border-left: 6px solid var(--sage); }
+  .stripe-blue { border-left: 6px solid var(--blue); }
+  .stripe-blush { border-left: 6px solid var(--blush); }
+  .stripe-lav { border-left: 6px solid var(--lavender); }
+  .say { margin-top: 22px; font-size: 22px; font-style: italic; color: var(--muted); }
+  code, pre { font-family: "SF Mono", Menlo, Consolas, monospace; }
+  code { background: var(--sage); padding: 1px 7px; border-radius: 5px; font-size: .9em; }
+  pre { background: var(--white); border: 1px solid var(--border); border-radius: 14px; padding: 22px 26px;
+    font-size: 17px; line-height: 1.55; color: var(--text); white-space: pre; }
+  pre .hl { background: var(--amber); display: inline-block; width: 100%; border-radius: 4px; }
+  pre .ok { color: var(--ok); }
+  .footer { position: absolute; left: 72px; right: 72px; bottom: 26px; display: flex; justify-content: space-between;
+    font-size: 14px; color: var(--muted); }
+  .chip { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 18px; font-weight: 600; }
+  .chip.recheck { background: var(--amber); color: var(--amber-text); }
+  .chip.ok { background: var(--sage); color: var(--ok); }
+
+  /* Title slide */
+  .title { flex-direction: row; gap: 48px; align-items: center; padding: 64px 72px; }
+  .title .left { flex: 0 0 440px; }
+  .title h1 { font-size: 60px; margin-bottom: 14px; }
+  .title .sub { font-size: 28px; color: var(--muted); margin-bottom: 40px; }
+  .title .q { font-size: 30px; font-weight: 600; background: var(--sage); display: inline-block;
+    padding: 12px 22px; border-radius: 12px; margin-bottom: 40px; }
+  .title .who { font-size: 20px; color: var(--muted); }
+  .shot { flex: 1; background: var(--white); border: 1px solid var(--border); border-radius: 14px; padding: 10px;
+    box-shadow: 0 10px 30px rgba(48,58,54,.08); }
+  .shot img { width: 100%; display: block; border-radius: 8px; }
+
+  /* Concept rows */
+  .rows { display: flex; flex-direction: column; gap: 18px; }
+  .row { display: grid; grid-template-columns: 220px 300px 1fr; align-items: center; gap: 20px;
+    background: var(--white); border: 1px solid var(--border); border-radius: 14px; padding: 22px 26px; font-size: 23px; }
+  .row .name { font-weight: 700; }
+  .row .why { color: var(--muted); }
+  .row code { justify-self: start; }
+  .body.top { align-items: flex-start; }
+  .num { font-size: 56px; font-weight: 700; color: var(--ok); line-height: 1; }
+  .numlabel { font-size: 20px; color: var(--muted); margin-top: 6px; }
+</style>
+</head>
+<body>
+
+<!-- 1. Title -->
+<section class="slide title">
+  <div class="left">
+    <div class="kicker"><span class="dot"></span>CSC110 Final Project</div>
+    <h1>Mile Marker</h1>
+    <div class="sub">Road Trip Planner</div>
+    <div class="q">“Will my road trip fit?”</div>
+    <div class="who">Aditi Khairnar · CSC110</div>
+  </div>
+  <div class="shot"><img src="images/screenshot.png" alt="Mile Marker main window"></div>
+</section>
+
+<!-- 2. Problem & user -->
+<section class="slide">
+  <div class="kicker"><span class="dot"></span>The problem &amp; the user</div>
+  <h1>Planning a multi-day road trip</h1>
+  <div class="body">
+    <div class="col">
+      <ul class="points">
+        <li>Traveler planning a multi-day road trip</li>
+        <li>Needs: stay within budget</li>
+        <li>Needs: not too much driving per day</li>
+        <li>Plans change, so estimates go stale</li>
+      </ul>
+    </div>
+    <div class="col">
+      <div class="card stripe-blue" style="height:100%; display:flex; align-items:center; justify-content:center;">
+        <svg viewBox="0 0 520 340" width="100%" role="img" aria-label="Route: San Diego to Los Angeles to San Francisco to Las Vegas">
+          <path d="M120 300 C 110 250, 150 230, 160 200 S 90 110, 110 60 M110 60 C 220 70, 330 140, 420 190"
+                fill="none" stroke="#8EADA0" stroke-width="5" stroke-dasharray="2 12" stroke-linecap="round"/>
+          <g font-size="19" fill="#303A36" font-family="-apple-system, Helvetica, Arial, sans-serif">
+            <circle cx="120" cy="300" r="11" fill="#8EADA0"/><text x="142" y="306">San Diego</text>
+            <circle cx="160" cy="200" r="11" fill="#8EADA0"/><text x="182" y="206">Los Angeles</text>
+            <circle cx="110" cy="60" r="11" fill="#8EADA0"/><text x="132" y="44">San Francisco</text>
+            <circle cx="420" cy="190" r="11" fill="#8EADA0"/><text x="360" y="230">Las Vegas</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>Mile Marker</span><span>2</span></div>
+</section>
+
+<!-- 3. Demo roadmap -->
+<section class="slide">
+  <div class="kicker"><span class="dot"></span>Demo roadmap</div>
+  <h1>What you’ll see</h1>
+  <div class="body" style="flex-direction:column; gap:18px;">
+    <div class="card stripe-blue" style="font-size:26px;">1 · Search and filter the sample trip</div>
+    <div class="card stripe-sage" style="font-size:26px;">2 · Add a stop: bad input rejected</div>
+    <div class="card stripe-lav" style="font-size:26px;">3 · Stale drives flagged <span class="chip recheck">⚠ Re-check</span></div>
+    <div class="card stripe-blush" style="font-size:26px;">4 · Over budget, save and reopen</div>
+  </div>
+  <div class="footer"><span>Then switch to the app</span><span>3</span></div>
+</section>
+
+<!-- 4. Architecture -->
+<section class="slide">
+  <div class="kicker"><span class="dot"></span>Architecture</div>
+  <h1>Model classes hold data and rules; the UI calls them</h1>
+  <div class="body">
+    <div class="col" style="flex:0 0 400px;">
+      <ul class="points">
+        <li>Main → MainWindow → Trip</li>
+        <li>Trip owns <code>ArrayList&lt;Stop&gt;</code></li>
+        <li>Each Stop has one Leg</li>
+        <li>TripFileStore saves and loads</li>
+      </ul>
+    </div>
+    <div class="col">
+      <svg viewBox="0 0 680 440" width="100%" role="img" aria-label="Class diagram">
+        <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+          <path d="M0 0 L10 5 L0 10 z" fill="#78827D"/></marker></defs>
+        <g font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="20" text-anchor="middle">
+          <text x="140" y="24" font-size="15" fill="#78827D" letter-spacing="2">UI</text>
+          <text x="470" y="24" font-size="15" fill="#78827D" letter-spacing="2">MODEL</text>
+          <line x1="300" y1="10" x2="300" y2="430" stroke="#E6EAE7" stroke-width="2" stroke-dasharray="6 6"/>
+
+          <rect x="40" y="50" width="200" height="64" rx="12" fill="#FFFFFF" stroke="#E6EAE7" stroke-width="2"/>
+          <text x="140" y="89" fill="#303A36">Main</text>
+          <rect x="40" y="190" width="200" height="64" rx="12" fill="#DCEAF5"/>
+          <text x="140" y="229" fill="#303A36" font-weight="700">MainWindow</text>
+
+          <rect x="370" y="190" width="200" height="64" rx="12" fill="#DCEBE4"/>
+          <text x="470" y="229" fill="#303A36" font-weight="700">Trip</text>
+          <rect x="370" y="340" width="200" height="64" rx="12" fill="#FFFFFF" stroke="#E6EAE7" stroke-width="2"/>
+          <text x="470" y="379" fill="#303A36">Stop</text>
+          <rect x="600" y="340" width="76" height="64" rx="12" fill="#FFFFFF" stroke="#E6EAE7" stroke-width="2"/>
+          <text x="638" y="379" fill="#303A36">Leg</text>
+          <rect x="370" y="50" width="200" height="64" rx="12" fill="#E9E4F4"/>
+          <text x="470" y="89" fill="#303A36">TripFileStore</text>
+        </g>
+        <g stroke="#78827D" stroke-width="2" fill="none" marker-end="url(#arr)">
+          <line x1="140" y1="114" x2="140" y2="186"/>
+          <line x1="240" y1="222" x2="366" y2="222"/>
+          <line x1="470" y1="254" x2="470" y2="336"/>
+          <line x1="570" y1="372" x2="596" y2="372"/>
+          <line x1="470" y1="114" x2="470" y2="186"/>
+        </g>
+        <g font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="15" fill="#78827D">
+          <text x="300" y="212" text-anchor="middle" style="paint-order:stroke" stroke="#F8F6F0" stroke-width="6">calls</text>
+          <text x="482" y="300">ArrayList&lt;Stop&gt;</text>
+          <text x="482" y="155">saves / loads</text>
+          <text x="152" y="155">opens</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+  <div class="footer"><span>Mile Marker</span><span>4</span></div>
+</section>
+
+<!-- 5. A rule I'm proud of -->
+<section class="slide">
+  <div class="kicker"><span class="dot"></span>A rule I’m proud of</div>
+  <h1>Days never go backwards</h1>
+  <div class="body">
+    <div class="col" style="flex:0 0 400px;">
+      <ul class="points">
+        <li>Swap only within the same day</li>
+        <li>Three drives marked <span class="chip recheck">⚠ Re-check</span></li>
+        <li>Returns <code>""</code> or an error message</li>
+      </ul>
+    </div>
+    <div class="col">
+<pre>Stop first = stops.get(index);
+Stop second = stops.get(index + 1);
+<span class="hl">if (first.getDay() != second.getDay()) {</span>
+<span class="hl">    return "Stops can only swap with a stop on the same day...";</span>
+<span class="hl">}</span>
+stops.set(index, second);
+stops.set(index + 1, first);
+markOutdated(index);
+markOutdated(index + 1);
+markOutdated(index + 2);
+return "";</pre>
+      <div class="say">From <code>Trip.swapWithNext</code></div>
+    </div>
+  </div>
+  <div class="footer"><span>Mile Marker</span><span>5</span></div>
+</section>
+
+<!-- 6. Save & reopen -->
+<section class="slide">
+  <div class="kicker"><span class="dot"></span>Save &amp; reopen</div>
+  <h1>A plain text file, one line per record</h1>
+  <div class="body">
+    <div class="col" style="flex:0 0 400px;">
+      <ul class="points">
+        <li>Plain text, one line per record</li>
+        <li>Fields separated by <code>|</code></li>
+        <li><code>split</code> → parse → <code>new Stop</code></li>
+        <li>Bad lines skipped, no crash</li>
+      </ul>
+    </div>
+    <div class="col">
+<pre>TRIP|1200.0|420|7
+STOP|San Diego|1|Lodging|160.0|0.0|0|Missing
+STOP|Los Angeles|2|Lodging|190.0|120.0|130|Current</pre>
+      <div class="say">From <code>data/trip.txt</code> · 420 = daily limit in minutes · 130 = drive time in minutes</div>
+    </div>
+  </div>
+  <div class="footer"><span>Mile Marker</span><span>6</span></div>
+</section>
+
+<!-- 7. CSC110 concepts -->
+<section class="slide">
+  <div class="kicker"><span class="dot"></span>CSC110 concepts in my code</div>
+  <h1>My top 3</h1>
+  <div class="rows">
+    <div class="row stripe-sage"><span class="name">ArrayList</span><code>Trip.stops</code><span class="why">order can change</span></div>
+    <div class="row stripe-blue"><span class="name">Filtering</span><code>getMatchingStops</code><span class="why">real trip untouched</span></div>
+    <div class="row stripe-lav"><span class="name"><code>/</code> and <code>%</code></span><code>Leg.toString</code><span class="why">minutes to “2h 10m”</span></div>
+  </div>
+  <div class="footer"><span>Mile Marker</span><span>7</span></div>
+</section>
+
+<!-- 8. Steering Claude -->
+<section class="slide">
+  <div class="kicker"><span class="dot"></span>How I steered Claude</div>
+  <h1>I checked it on screen and changed course</h1>
+  <div class="body" style="flex-direction:column; gap:18px;">
+    <div class="card stripe-blush" style="font-size:26px;">Missing button: Swing cut it off <span style="color:var(--muted)">(Dec 2)</span></div>
+    <div class="card stripe-sage" style="font-size:26px;"><span class="chip recheck">⚠ Re-check</span> highlighted, plain words on screen <span style="color:var(--muted)">(D18, D20)</span></div>
+    <div class="card stripe-blue" style="font-size:26px;">One Edit form for stop + drive <span style="color:var(--muted)">(D22)</span></div>
+  </div>
+  <div class="footer"><span>Mile Marker</span><span>8</span></div>
+</section>
+
+<!-- 9. Learned / next -->
+<section class="slide">
+  <div class="kicker"><span class="dot"></span>What I learned · what’s next</div>
+  <h1>Takeaways</h1>
+  <div class="body top">
+    <div class="col card stripe-sage"><div class="kicker">Programming</div><div style="font-size:30px; font-weight:600;">Rules belong in the model</div></div>
+    <div class="col card stripe-lav"><div class="kicker">AI</div><div style="font-size:30px; font-weight:600;">Check it on screen myself</div></div>
+    <div class="col card stripe-blue"><div class="kicker">Next</div><div style="font-size:30px; font-weight:600;">Printable day-by-day itinerary</div></div>
+  </div>
+  <div class="footer"><span>Mile Marker</span><span>9</span></div>
+</section>
+
+<!-- 10. Testing -->
+<section class="slide">
+  <div class="kicker"><span class="dot"></span>Testing</div>
+  <h1>Tested two ways</h1>
+  <div class="body top">
+    <div class="col card stripe-sage"><div class="num">20</div><div class="numlabel">JUnit tests, all passing</div>
+      <div style="margin-top:28px; font-size:20px;">e.g. <code>editWithBadDriveChangesNothing</code></div></div>
+    <div class="col card stripe-blue"><div class="num">19</div><div class="numlabel">manual checks passed</div>
+      <div style="margin-top:28px; font-size:20px;">Bug caught: hidden Edit Drive button (manual check, Dec 2)</div></div>
+  </div>
+  <div class="footer"><span>Mile Marker</span><span>10</span></div>
+</section>
+
+</body>
+</html>
